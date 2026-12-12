@@ -1,3 +1,5 @@
+const classic = new URLSearchParams(location.search).has("classic");
+let current;
 const sky = document.querySelector("#sky"),
   dust = document.querySelector("#dust");
 const c = sky.getContext("2d"),
@@ -20,6 +22,13 @@ let px = -5000,
   burst = [];
 const cream = "#f0e4d4";
 function scene() {
+  const enhanced = !classic && !mode && !document.querySelector("#home").hidden;
+  if (enhanced) {
+    current ??= createCurrent();
+    current.reset();
+  }
+  document.body.classList.toggle("enhanced", enhanced);
+  burst = [];
   w = innerWidth;
   h = innerHeight;
   const portrait = w <= h,
@@ -34,9 +43,13 @@ function scene() {
         : 0.31
       : 0.493);
   for (const ctx of [c, d]) {
-    ctx.canvas.width = w * ratio;
-    ctx.canvas.height = h * ratio;
-    ctx.scale(ratio, ratio);
+    const scale =
+      enhanced && ctx === d
+        ? Math.min(ratio, Math.sqrt(2200000 / (w * h)))
+        : ratio;
+    ctx.canvas.width = w * scale;
+    ctx.canvas.height = h * scale;
+    ctx.scale(scale, scale);
     ctx.translate(x, y);
     ctx.scale(s, s);
   }
@@ -192,46 +205,51 @@ function scene() {
 function draw() {
   d.clearRect(-x / s, -y / s, w / s, h / s);
   d.fillStyle = cream;
-  for (const [u, v, z, k] of points) {
-    let a,
-      b,
-      t = u * TAU,
-      L;
-    if (mode === 1) {
-      L = v * v * 355;
-      t =
-        (Math.floor(u * 4) * Math.PI) / 2 +
-        L * 0.018 +
-        z * 0.26 +
-        (time * 30) / (L + 85);
-      a = L * cos(t);
-      b = L * sin(t) * 0.45 - a * 0.22 + 15 * (k - 0.5);
-    } else if (mode === 2) {
-      a = (u - 0.45) * 740;
-      const row = Math.floor(v * 65) * 4;
-      b =
-        row -
-        103 +
-        98 * sin(a * 0.009 + row * 0.008 + time * 0.75) +
-        25 * sin(a * 0.021 - time) +
-        z * 1.7;
-    } else {
-      L = 80 + ((v * 680 + time * (4 + k * 19)) % 680);
-      a = L * cos(t);
-      b = L * sin(t);
+  const active = document.body.classList.contains("enhanced");
+  if (active) current.render(d, time, px, py, w <= h);
+  if (!active) {
+    for (const [u, v, z, k] of points) {
+      let a,
+        b,
+        t = u * TAU,
+        L;
+      if (mode === 1) {
+        L = v * v * 355;
+        t =
+          (Math.floor(u * 4) * Math.PI) / 2 +
+          L * 0.018 +
+          z * 0.26 +
+          (time * 30) / (L + 85);
+        a = L * cos(t);
+        b = L * sin(t) * 0.45 - a * 0.22 + 15 * (k - 0.5);
+      } else if (mode === 2) {
+        a = (u - 0.45) * 740;
+        const row = Math.floor(v * 65) * 4;
+        b =
+          row -
+          103 +
+          98 * sin(a * 0.009 + row * 0.008 + time * 0.75) +
+          25 * sin(a * 0.021 - time) +
+          z * 1.7;
+      } else {
+        L = 80 + ((v * 680 + time * (4 + k * 19)) % 680);
+        a = L * cos(t);
+        b = L * sin(t);
+      }
+      const dist = Math.hypot(a - px, b - py);
+      if (dist < 112) {
+        const f = ((112 - dist) * 0.58) / (dist + 1);
+        a += (a - px) * f;
+        b += (b - py) * f;
+      }
+      d.globalAlpha =
+        (0.54 + 0.42 * sin(time * (1 + k) + u * 91)) *
+        (mode ? 1 : Math.min(1, (L - 80) / 40, (760 - L) / 140));
+      const size = 0.6 + k * k * 1.9;
+      d.fillRect(a, b, size, size);
     }
-    const dist = Math.hypot(a - px, b - py);
-    if (dist < 112) {
-      const f = ((112 - dist) * 0.58) / (dist + 1);
-      a += (a - px) * f;
-      b += (b - py) * f;
-    }
-    d.globalAlpha =
-      (0.54 + 0.42 * sin(time * (1 + k) + u * 91)) *
-      (mode ? 1 : Math.min(1, (L - 80) / 40, (760 - L) / 140));
-    const size = 0.6 + k * k * 1.9;
-    d.fillRect(a, b, size, size);
   }
+  d.fillStyle = cream;
   burst = burst.filter((p) => time - p.t < 1.5);
   for (const p of burst) {
     const age = time - p.t;
@@ -240,7 +258,10 @@ function draw() {
   }
 }
 function tick(now) {
-  if (!paused && now - last >= 30) {
+  if (
+    !paused &&
+    now - last >= (document.body.classList.contains("enhanced") ? 15 : 30)
+  ) {
     time += Math.min(0.07, (now - last) / 1000);
     last = now;
     draw();
@@ -258,6 +279,8 @@ dust.onpointerleave = () => {
 };
 dust.onpointerdown = (e) => {
   if (paused) return;
+  if (document.body.classList.contains("enhanced"))
+    current.fire(time, (e.clientX - x) / s, (e.clientY - y) / s);
   for (let i = 0; i < 150; i++) {
     let t = random() * TAU,
       l = random() * 180;
@@ -283,6 +306,7 @@ function label() {
 }
 motion.onclick = () => {
   paused = !paused;
+  last = performance.now();
   label();
 };
 const choices = document.querySelectorAll("[data-mode]");

@@ -7,3 +7,7 @@ A static personal portfolio with three interactive Canvas studies. Open `index.h
 - Edit the biography, notes and profile links in `index.html`. The canvas scenes are in `sky.js`, with responsive layout in `style.css`.
 
 Space Grotesk and Space Mono are bundled under the SIL Open Font License. See the license files in [fonts](fonts). The custom Aphelion lettering lives in `aphelion.svg`.
+
+## Stellar current preview
+
+The home scene combines two cached dust disks with projected orbital trails and foreground stars. Move the pointer to tilt the disk or click the background to trigger a collapse and outward pulse. Open `?classic` for the original monochrome scene. The motion toggle and reduced-motion preference apply to both versions.
