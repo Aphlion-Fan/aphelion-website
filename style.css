@@ -213,36 +213,6 @@ small {
 h1 {
   text-transform: uppercase;
 }
-.mascot {
-  position: absolute;
-  bottom: 15%;
-  left: 5%;
-  width: clamp(77px, 7vw, 140px);
-  opacity: 0.87;
-  transition:
-    opacity 0.3s,
-    transform 0.35s;
-}
-.mascot:hover {
-  opacity: 1;
-  transform: translateY(-5px);
-}
-#cat {
-  display: block;
-  width: 100%;
-  image-rendering: pixelated;
-}
-body:has(#about:not([hidden])) .mascot {
-  left: auto;
-  right: 9%;
-  width: 19vw;
-  bottom: 23%;
-  pointer-events: none;
-}
-body:has(#home:not([hidden]), #about:not([hidden])) .instrument,
-body:has(#projects:not([hidden]), #notes:not([hidden])) .mascot {
-  display: none;
-}
 #about,
 #notes,
 #projects {
@@ -464,22 +434,7 @@ b:nth-child(4) {
   #home img {
     width: min(72vw, 460px);
   }
-  .mascot {
-    display: none;
-  }
-  body:has(#about:not([hidden])) .mascot {
-    display: block;
-    top: 38%;
-    right: 7%;
-    width: clamp(72px, 22vw, 150px);
-  }
   nav {
     font-size: clamp(10px, 2.7vw, 14px);
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .mascot {
-    width: 12vh;
-    bottom: 13%;
   }
 }

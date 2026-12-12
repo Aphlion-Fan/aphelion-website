@@ -164,9 +164,6 @@ function scene() {
       }
     }
     c.restore();
-    if (!document.querySelector("#home").hidden) {
-      moon(c, portrait ? 197 : 508, portrait ? -155 : -222, portrait ? 54 : 55);
-    }
   }
   // Fine paper grain
   const grain = document.createElement("canvas");
