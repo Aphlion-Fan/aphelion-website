@@ -17,3 +17,7 @@ The home scene combines two cached dust disks with projected orbital trails and 
 Open `#library` to browse the sample science fiction shelf. The data is in the `books` array in `library.js`. Use a stable, unique lowercase slug for each id so links like `#library/dune` keep working. Replace the sample records with your own titles and update `shelfLabel` in `index.html`. The cover art is generated locally. Left and right arrow keys, the title list and the previous/next controls all update browser history.
 
 Projects have direct links at `#projects/contact`, `#projects/galaxy` and `#projects/tide`.
+
+Open a jacket or select Book details to read the book's themes, critical lens and discussion question. Each title has a link such as `#library/dune/detail`. Wheel over the jacket, drag it horizontally or swipe to change books on the shelf. Escape returns from a detail page to the selected title. Store additional commentary under the matching book id in `reading`.
+
+The study and note pairs in `journal.js` share slugs. For example, `#projects/tide` and `#notes/tide` link to each other.

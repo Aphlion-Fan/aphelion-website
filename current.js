@@ -107,11 +107,14 @@ function createCurrent() {
     ctx.globalCompositeOperation = "destination-out";
     glow(ctx, 0, 0, 115, "#000000", 1);
     ctx.restore();
-    glow(ctx, 0, 0, 29, "#ffbc58", 0.45 + 0.32 * breath);
-    glow(ctx, 0, 0, 165, "#ffbc68", 0.5 + 0.36 * breath, 0.022);
-    glow(ctx, 0, 0, 78, "#fffce3", 0.91, 0.016);
-    glow(ctx, 0, 0, 74, "#ffba65", 0.72, 0.045);
-    glow(ctx, 0, 0, 13, "#ffffff", 1);
+    ctx.save();
+    ctx.rotate(1.24);
+    glow(ctx, 0, 0, 18, "#ffbc58", 0.29 + 0.2 * breath);
+    glow(ctx, 0, 0, 108, "#ffbc68", 0.32 + 0.2 * breath, 0.021);
+    glow(ctx, 0, 0, 48, "#fffce3", 0.82, 0.021);
+    glow(ctx, 0, 0, 44, "#ffba65", 0.54, 0.046);
+    glow(ctx, 0, 0, 7, "#ffffff", 1);
+    ctx.restore();
     if (age < 2) {
       glow(ctx, ox - 8, oy + 1, 115, "#ffb254", 0.65 * exp(-age * 4));
       glow(ctx, 0, 0, 330, "#ffad58", pulse * 0.42);

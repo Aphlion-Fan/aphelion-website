@@ -44,31 +44,39 @@
         <p>We discover the entry to other planes.</p>
       </section>
       <section id="projects" hidden>
-        <small>02</small>
-        <h1>Projects</h1>
-        <button data-mode="0">First Contact <em>01</em></button>
-        <button data-mode="1">Spiral Galaxy <em>02</em></button>
-        <button data-mode="2">Tidal Field <em>03</em></button>
+        <div class="projectList">
+          <small>02</small>
+          <h1>Projects</h1>
+          <div class="caption">Interactive studies</div>
+          <div id="works"></div>
+        </div>
+        <article class="projectInfo" aria-live="polite">
+          <div class="caption" id="medium"></div>
+          <h2 id="workName"></h2>
+          <p id="description"></p>
+          <div class="gesture">
+            <span aria-hidden="true">✧</span><span id="tryIt"></span>
+          </div>
+          <a id="related" class="action"></a>
+        </article>
       </section>
       <section id="notes" hidden>
-        <small>03</small>
-        <h1>Notes</h1>
-        <details name="notes">
-          <summary>The space between</summary>
-          <p>
-            I left a sliver of light between the fingertips. When the stars pass
-            through it, the two hands seem to move closer.
-            <a href="#projects/contact">View First Contact →</a>
-          </p>
-        </details>
-        <details name="notes">
-          <summary>Drawing a tide</summary>
-          <p>
-            Each row of dots follows the same wave a moment later. The delay
-            gives the surface depth. Try moving the cursor along the crest.
-            <a href="#projects/tide">View Tidal Field →</a>
-          </p>
-        </details>
+        <div class="noteList">
+          <small>03</small>
+          <h1>Notes</h1>
+          <div class="caption">Field journal</div>
+          <div id="entries"></div>
+        </div>
+        <article class="essay" tabindex="0" aria-live="polite">
+          <div class="caption" id="topic"></div>
+          <h2 id="headline"></h2>
+          <svg id="diagram" viewBox="0 0 620 122" aria-hidden="true"></svg>
+          <div id="copy"></div>
+          <div class="articleLinks">
+            <a id="study" class="action"></a
+            ><a id="nextNote" class="action">Next note →</a>
+          </div>
+        </article>
       </section>
       <section id="library" hidden>
         <div class="catalog">
@@ -79,15 +87,16 @@
           </div>
           <div id="shelf"></div>
         </div>
+        <a id="backShelf" class="action" hidden>← Library</a>
         <div class="exhibit">
-          <div class="volume">
+          <a class="volume" id="jacket" draggable="false">
             <canvas
               width="640"
               height="940"
               id="cover"
               aria-hidden="true"
             ></canvas>
-          </div>
+          </a>
         </div>
         <div class="record">
           <div aria-live="polite">
@@ -95,6 +104,13 @@
             <h2 id="bookTitle"></h2>
             <div id="credit"></div>
             <p id="abstract"></p>
+          </div>
+          <a id="openBook" class="action">Book details ↗</a>
+          <div id="reading" hidden>
+            <div id="themes"></div>
+            <div class="caption">Reading lens</div>
+            <p id="lens"></p>
+            <blockquote id="question"></blockquote>
           </div>
           <div class="browse">
             <a id="prev" aria-label="Previous book">←</a
@@ -155,6 +171,7 @@
     </footer>
     <script src="library.js"></script>
     <script src="current.js"></script>
+    <script src="journal.js"></script>
     <script src="sky.js"></script>
   </body>
 </html>

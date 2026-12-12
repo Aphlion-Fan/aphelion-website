@@ -875,3 +875,377 @@ body[data-page="library"] main {
     font-size: 30px;
   }
 }
+
+/* Reading room */
+.action {
+  display: inline-block;
+  font:
+    clamp(11px, 0.82vw, 15px) Telemetry,
+    monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent, #ffc389);
+  padding: 0.75em 0;
+}
+#openBook {
+  margin-bottom: 1.3em;
+}
+#abstract {
+  margin-bottom: 0.6em;
+}
+#jacket {
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    translate 0.2s,
+    transform 0.6s;
+}
+#library.detail {
+  grid-template-columns: 42% 52%;
+  column-gap: 6%;
+  position: relative;
+}
+.detail .catalog {
+  display: none;
+}
+#backShelf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+.detail .volume {
+  width: min(24vw, 39vh);
+  transform: rotateY(-12deg) rotateZ(-3deg);
+}
+.detail .record {
+  max-height: 72dvh;
+  overflow: auto;
+  padding-right: 1.2em;
+  scrollbar-width: thin;
+}
+.detail #bookTitle {
+  font-size: clamp(32px, 4.1vw, 76px);
+  margin: 0.27em 0;
+}
+#themes {
+  font:
+    11px Telemetry,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block: 1px solid #f1d3ba30;
+  padding: 1em 0;
+  margin: 1.6em 0;
+}
+#lens,
+.essay p,
+.projectInfo p {
+  font:
+    clamp(14px, 1.09vw, 21px) / 1.72 Space,
+    sans-serif;
+  letter-spacing: 0.015em;
+  margin: 0.8em 0;
+}
+blockquote {
+  margin: 1.25em 0;
+  border-left: 1px solid var(--accent);
+  padding-left: 1em;
+  font-size: 1.18em;
+  line-height: 1.5;
+  color: var(--accent);
+}
+/* Studies and journal */
+body:is([data-page="projects"], [data-page="notes"]) {
+  --accent: #ffbe86;
+  background: #090c11;
+}
+body:is([data-page="projects"], [data-page="notes"]) main {
+  left: 7%;
+  top: 49%;
+  width: 86%;
+  max-width: none;
+  pointer-events: none;
+  max-height: none;
+  overflow: visible;
+  background: none;
+}
+body:is([data-page="projects"], [data-page="notes"]) .instrument,
+body:is([data-page="projects"], [data-page="notes"]) .cross {
+  display: none;
+}
+#projects,
+#notes {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-height: none;
+  overflow: visible;
+}
+#projects > *,
+#notes > * {
+  pointer-events: auto;
+}
+.projectList,
+.noteList {
+  width: 26%;
+}
+:is(.projectList, .noteList) h1 {
+  border: 0;
+  margin: 0.23em 0 0.4em;
+  padding: 0;
+  letter-spacing: 0.05em;
+}
+#works,
+#entries {
+  margin-top: 2em;
+}
+:is(#works, #entries) a {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #f2e2d442;
+  padding: 1.15em 0;
+  gap: 1.1em;
+  font-size: 1.12em;
+}
+:is(#works, #entries) em,
+:is(#works, #entries) small {
+  font: clamp(10px, 0.76vw, 14px) Telemetry;
+  letter-spacing: 0.08em;
+  opacity: 0.68;
+  text-transform: uppercase;
+}
+:is(#works, #entries) small {
+  margin-top: 0.47em;
+}
+:is(#works, #entries) small:after {
+  display: none;
+}
+:is(#works, #entries) i {
+  font-style: normal;
+  margin-left: auto;
+  opacity: 0.36;
+}
+:is(#works, #entries) [aria-current] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+:is(#works, #entries) [aria-current] i {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+.projectInfo {
+  width: 23%;
+  text-shadow: 0 2px 5px black;
+}
+.projectInfo h2,
+.essay h2 {
+  font: 500 clamp(26px, 2.95vw, 68px) / 1.12 Space;
+  letter-spacing: -0.035em;
+  margin: 0.5em 0;
+}
+.gesture {
+  border-block: 1px solid #e7c69645;
+  margin: 1.6em 0 1em;
+  padding: 1.15em 0;
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+  line-height: 1.6;
+  font-size: 0.9em;
+}
+.gesture span:first-child {
+  font-size: 1.6em;
+  color: var(--accent);
+}
+body[data-page="notes"] #dust {
+  opacity: 0.17;
+}
+body[data-page="notes"] #sky {
+  opacity: 0.6;
+}
+.essay {
+  width: 59%;
+  max-height: 73dvh;
+  overflow: auto;
+  padding: 0 2em 0 4vw;
+  border-left: 1px solid #e7c69640;
+  scrollbar-width: thin;
+  scrollbar-color: #987555 transparent;
+}
+#diagram {
+  display: block;
+  width: 100%;
+  max-height: 16vh;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.85;
+  border-block: 1px solid #e7c69636;
+  margin: 1.5em 0;
+}
+.articleLinks {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: 1.6em;
+  border-top: 1px solid #e7c69645;
+  padding-top: 0.6em;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  #library.detail {
+    display: flex;
+    gap: 2vh;
+  }
+  .detail .record {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .detail .volume {
+    width: min(39vw, 22dvh);
+  }
+  .detail #bookTitle {
+    font-size: clamp(22px, 4vw, 36px);
+  }
+  .detail .browse {
+    position: static;
+    display: flex;
+    justify-content: space-between;
+  }
+  .detail #counter {
+    display: block;
+  }
+  .detail .record h2 {
+    width: 100%;
+  }
+  body:is([data-page="projects"], [data-page="notes"]) main {
+    top: 16%;
+    bottom: 13%;
+    transform: none;
+    overflow: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+  #projects,
+  #notes {
+    flex-direction: column;
+    gap: 2em;
+  }
+  .noteList,
+  .projectList,
+  .essay,
+  .projectInfo {
+    width: 100%;
+  }
+  .essay {
+    padding: 0;
+    max-height: none;
+    border: 0;
+    overflow: visible;
+  }
+  :is(.projectList, .noteList) > small,
+  :is(.projectList, .noteList) > .caption {
+    display: none;
+  }
+  :is(.projectList, .noteList) h1 {
+    font-size: clamp(24px, 6vw, 44px);
+    margin: 0;
+  }
+  #entries,
+  #works {
+    display: flex;
+    gap: 1.1em;
+    overflow: auto;
+    scrollbar-width: none;
+    margin-top: 1em;
+  }
+  :is(#entries, #works) a {
+    font-size: 13px;
+    padding: 0.75em 0;
+    white-space: nowrap;
+    gap: 0.6em;
+  }
+  :is(#entries, #works) small,
+  :is(#entries, #works) i {
+    display: none;
+  }
+  body[data-page="projects"] main {
+    pointer-events: none;
+  }
+  #projects {
+    gap: 22dvh;
+  }
+  .projectInfo {
+    background: linear-gradient(transparent, #090c11dc 20%);
+    padding: 1em 0;
+  }
+  .projectInfo h2 {
+    margin: 0.25em 0;
+  }
+  .gesture {
+    margin: 0.5em 0;
+    padding: 0.55em 0;
+  }
+  .articleLinks .action {
+    font-size: 10px;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 750px) {
+  #projects {
+    gap: 15dvh;
+  }
+}
+@media (max-width: 860px) and (orientation: landscape) {
+  #projects {
+    flex-direction: row;
+    gap: 0;
+  }
+  .projectList,
+  .projectInfo {
+    width: 32%;
+  }
+  #works {
+    display: block;
+  }
+  #works a {
+    white-space: normal;
+  }
+  #library.detail {
+    display: grid;
+    grid-template-columns: 35% 60%;
+  }
+  .detail .volume {
+    width: 21vw;
+  }
+  .detail .record {
+    max-height: 65dvh;
+    overflow: auto;
+  }
+}
+:is(#works, #entries) i {
+  font-family: Arial, sans-serif;
+}
+@media (max-width: 860px) and (orientation: landscape) {
+  .detail .exhibit {
+    margin-top: 2.2em;
+  }
+  .detail .volume {
+    width: min(19vw, 35vh);
+  }
+  #backShelf {
+    top: -0.55em;
+  }
+  .projectInfo {
+    max-height: 65dvh;
+    overflow: auto;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .detail #backShelf {
+    font-size: 10px;
+  }
+  .detail .volume {
+    max-width: 45vw;
+  }
+}

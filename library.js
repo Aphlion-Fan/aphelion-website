@@ -53,7 +53,7 @@ books.forEach((book, i) => {
   el("shelf").append(a);
 });
 let bookIndex = 0;
-function showBook(id) {
+function showBook(id, detail = false) {
   bookIndex = Math.max(
     0,
     books.findIndex((book) => book.id === id),
@@ -65,8 +65,29 @@ function showBook(id) {
   el("credit").textContent = book.author;
   el("folio").textContent = "First edition  /  " + book.year;
   el("abstract").textContent = book.text;
-  el("prev").href = link(bookIndex - 1);
-  el("next").href = link(bookIndex + 1);
+  if (inDetail() !== detail) document.querySelector("main").scrollTop = 0;
+  document.querySelector(".record").scrollTop = 0;
+  el("library").classList.toggle("detail", detail);
+  el("reading").hidden = !detail;
+  el("backShelf").hidden = !detail;
+  el("openBook").hidden = detail;
+  el("backShelf").href = link(bookIndex);
+  el("openBook").href = link(bookIndex) + "/detail";
+  el("jacket").href = detail ? link(bookIndex) : el("openBook").href;
+  el("jacket").setAttribute(
+    "aria-label",
+    detail ? "Back to library" : "Open " + book.title,
+  );
+  const [tags, lens, question] = reading[book.id] || [
+    "Science fiction",
+    book.text,
+    "What stays with you after the last page?",
+  ];
+  el("themes").textContent = tags;
+  el("lens").textContent = lens;
+  el("question").textContent = question;
+  el("prev").href = destination(-1);
+  el("next").href = destination(1);
   el("counter").textContent = pad(bookIndex + 1) + "  /  " + pad(books.length);
   Array.from(el("shelf").children).forEach((a, i) =>
     i === bookIndex
@@ -92,7 +113,8 @@ function showBook(id) {
 addEventListener("keydown", (e) => {
   if (el("library").hidden || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft")
-    location.hash = link(bookIndex + (e.key === "ArrowRight" ? 1 : -1));
+    location.hash = destination(e.key === "ArrowRight" ? 1 : -1);
+  if (e.key === "Escape" && inDetail()) location.hash = link(bookIndex);
 });
 function paintCover(book) {
   const g = el("cover").getContext("2d");
@@ -232,3 +254,100 @@ for (let n = -3; n <= 3; n++) {
       lunar.fillRect(center + i, 50 + j, 1, 1);
     }
 }
+
+const reading = {
+  dune: [
+    "Ecology  /  Power  /  Prophecy",
+    "Follow the water. A shared cup, a sealed suit and a tear all put a price on acts that would pass unnoticed elsewhere. Those small exchanges tell us who belongs on Arrakis long before a battle does.",
+    "Who controls a desert when every breath costs water?",
+  ],
+  solaris: [
+    "Memory  /  Contact  /  Grief",
+    "The station is full of instruments built to measure an ocean. Yet the most unsettling evidence arrives in a form the scientists already know intimately. Notice how often a question about the planet turns into a confession.",
+    "Could we recognize an answer we never wanted to hear?",
+  ],
+  foundation: [
+    "Prediction  /  History  /  Empire",
+    "Watch what changes hands between crises. Technical knowledge becomes a religious mystery, then a commodity. The time jumps let us see how easily a tool for survival hardens into an institution.",
+    "What disappears when history is told at the scale of centuries?",
+  ],
+  "three-body": [
+    "Contact  /  Chaos  /  Trust",
+    "The game compresses a civilization into the interval between two catastrophes. Each attempt to predict the sky begins with a new model of reality. Read those failures alongside the human urge to send a message into space.",
+    "How much would you need to know before sending a reply?",
+  ],
+  "left-hand": [
+    "Identity  /  Winter  /  Diplomacy",
+    "Reports, myths and personal journals give competing accounts of the same world. On the ice the scale narrows to two people, their supplies and the distance they can travel before dark.",
+    "When does an observer become a companion?",
+  ],
+};
+const inDetail = () => el("library").classList.contains("detail");
+const destination = (delta) =>
+  link(bookIndex + delta) + (inDetail() ? "/detail" : "");
+let amount = 0,
+  lastWheel = -Infinity,
+  lastTurn = -Infinity;
+window.addEventListener(
+  "wheel",
+  (e) => {
+    if (el("library").hidden || inDetail() || e.ctrlKey || e.metaKey) return;
+    const main = document.querySelector("main");
+    const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (
+      !horizontal &&
+      main.scrollHeight > main.clientHeight + 2 &&
+      !e.target.closest(".exhibit")
+    )
+      return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 180) amount = 0;
+    lastWheel = now;
+    if (now - lastTurn < 440) return;
+    amount +=
+      (horizontal ? e.deltaX : e.deltaY) *
+      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 640 : 1);
+    if (Math.abs(amount) >= 38) {
+      location.hash = destination(Math.sign(amount));
+      amount = 0;
+      lastTurn = now;
+    }
+  },
+  { passive: false },
+);
+let drag = null,
+  ignoreClick = false;
+const jacket = el("jacket");
+jacket.onpointerdown = (e) => {
+  ignoreClick = false;
+  if (inDetail() || !e.isPrimary || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY };
+  jacket.setPointerCapture(e.pointerId);
+};
+jacket.onpointermove = (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 8) {
+    ignoreClick = true;
+    jacket.style.translate = Math.max(-55, Math.min(55, dx * 0.45)) + "px 0";
+  }
+};
+jacket.onpointerup = (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+    ignoreClick = true;
+    location.hash = destination(-Math.sign(dx));
+  }
+  drag = null;
+  jacket.style.translate = "";
+};
+jacket.onpointercancel = () => {
+  drag = null;
+  jacket.style.translate = "";
+};
+jacket.onclick = (e) => {
+  if (ignoreClick && e.detail) e.preventDefault();
+  ignoreClick = false;
+};

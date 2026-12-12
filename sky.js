@@ -22,7 +22,10 @@ let px = -5000,
   burst = [];
 const cream = "#f0e4d4";
 function scene() {
-  const enhanced = !classic && !mode && !document.querySelector("#home").hidden;
+  const enhanced =
+    !classic &&
+    !mode &&
+    ["home", "projects"].includes(document.body.dataset.page);
   if (enhanced) {
     current ??= createCurrent();
     current.reset();
@@ -43,6 +46,10 @@ function scene() {
         : 0.31
       : 0.493);
   if (mode === 3 && portrait) y = h * 0.405;
+  if (document.body.dataset.page === "projects" && portrait) {
+    y = h * 0.34;
+    s = Math.min(s, h / 1480);
+  }
   for (const ctx of [c, d]) {
     const scale =
       enhanced && ctx === d
@@ -115,41 +122,112 @@ function scene() {
         l = pow(r(), 0.72) * (86 + normal() * 31 + 8 * sin(7 * t));
       dot(l * cos(t), l * sin(t) * 1.15, r() * 1.7 + 0.25, r() * 0.9);
     }
-    // Two silhouettes fading out into the surrounding print
-    function hand(path, a, b) {
-      const g = c.createLinearGradient(0, 0, a, b);
-      g.addColorStop(0, "#12110f");
-      g.addColorStop(0.52, "#171613");
-      g.addColorStop(1, "#14131100");
-      c.fillStyle = g;
-      c.globalAlpha = 1;
-      c.fill(new Path2D(path));
+    // Both gestures share one anchor at the bright point between the fingertips.
+    c.save();
+    c.translate(8, -1);
+    c.scale(0.41, 0.41);
+    c.translate(-364, -651);
+    c.globalAlpha = 1;
+    const skin = c.createLinearGradient(0, 0, 736, 0);
+    for (const [stop, tone] of [
+      [0, "#14131200"],
+      [0.18, "#171210e0"],
+      [0.34, "#191510"],
+      [0.48, "#362519"],
+      [0.52, "#362519"],
+      [0.66, "#191510"],
+      [0.82, "#171210e0"],
+      [1, "#14131200"],
+    ])
+      skin.addColorStop(stop, tone);
+    const rim = c.createLinearGradient(0, 0, 736, 0);
+    for (const [stop, alpha] of [
+      [0, 0],
+      [0.2, 0.12],
+      [0.5, 0.62],
+      [0.8, 0.12],
+      [1, 0],
+    ])
+      rim.addColorStop(stop, `rgba(244,200,139,${alpha})`);
+    function contour(path, fill = skin, edge = rim, width = 1.6) {
+      const shape = new Path2D(path);
+      c.fillStyle = fill;
+      c.fill(shape);
+      c.lineWidth = width;
+      c.strokeStyle = edge;
+      c.stroke(shape);
     }
-    // Open palm below, relaxed curled fingers above. Each digit has its own contour.
-    hand(
-      `M-204 109 Q-102 70 -76 49 C-62 36 -61 20 -51 12
-      L-44 2 C-41 -3 -36 1 -38 8 L-44 24 Q-46 32 -36 26
-      L-17 15 L-1 8 C5 5 8 10 3 14 L-12 23 L-27 34
-      Q-28 36 -23 34 L-6 25 L8 21 C15 19 16 25 10 28
-      L-4 34 L-23 46 Q-23 48 -19 47 L-2 40 L6 38
-      C12 37 12 42 7 44 L-8 51 L-23 57 Q-24 59 -20 59
-      L-5 56 C1 55 2 60 -4 62 L-30 71 Q-47 77 -59 78
-      Q-81 83 -168 164Z`,
-      -147,
-      112,
+    // Far fingers sit behind the thumb and the bent index.
+    contour(
+      `M194 548 Q224 549 250 554 Q266 557 276 581
+      L303 604 Q318 628 320 651 L326 685 Q330 695 320 693
+      Q313 692 309 681 L301 661 L288 633 L263 624 L267 655
+      Q264 666 258 674 L248 688 Q239 695 236 685 L243 658
+      L244 617 L208 619Z`,
+      "#171516",
     );
-    hand(
-      `M168 -144 Q91 -70 70 -62 Q51 -59 40 -50
-      L21 -43 C15 -40 18 -35 24 -36 L40 -39
-      Q32 -32 21 -23 L10 -14 C5 -10 8 -5 14 -8
-      L30 -17 L44 -25 Q47 -25 44 -21 L36 -11 L33 4
-      C32 11 39 11 41 5 L45 -6 L54 -15 Q56 -15 55 -12
-      L50 -3 L50 9 C51 15 57 14 58 8 L59 0 L66 -9
-      Q68 -10 67 -7 L65 1 L67 9 C69 14 74 12 74 7
-      L74 0 L81 -14 Q87 -26 94 -36 L204 -92Z`,
-      143,
-      -106,
+    contour(
+      `M265 603 L290 616 Q302 626 302 648 L305 667
+      Q303 678 308 688 Q305 697 297 691 Q292 688 294 671
+      L286 650 Q275 645 265 627Z`,
+      "#231b17",
     );
+    contour(`M0 568 Q21 556 57 552 Q68 548 80 539
+      Q105 526 117 526 Q163 529 188 544 L242 561
+      Q262 566 277 581 Q303 589 320 600 L341 631
+      Q351 644 356 658 Q346 663 338 652 L326 636
+      Q314 632 306 615 Q286 615 270 605 Q258 614 244 602
+      Q221 611 210 594 Q214 619 237 636 L264 659
+      Q277 675 266 684 Q258 690 246 676 L218 652
+      Q206 643 192 640 Q143 632 132 600
+      Q105 604 80 633 Q39 672 0 685Z`);
+    contour(
+      "M112 539 Q145 526 182 551 Q199 560 231 565 L272 582 Q222 573 193 575 Q152 570 112 539Z",
+      "#b4865529",
+      "transparent",
+    );
+    contour(
+      "M203 590 Q211 616 227 632 L249 654 Q211 628 203 590M152 592 Q169 624 183 633 Q162 624 152 592M250 662 Q264 665 266 679 Q254 679 250 662",
+      "#ad876344",
+      "transparent",
+    );
+
+    // Right hand, straight index and three progressively shorter curled fingers.
+    contour(
+      `M474 659 Q485 675 462 693 Q455 702 459 716
+      L458 747 L460 762 Q466 775 476 764 L478 748
+      L482 725 L502 706 L518 685Z`,
+      "#231b18",
+    );
+    contour(
+      `M516 685 L520 706 Q518 715 505 724 L496 743
+      Q495 763 490 768 Q479 773 476 761 L478 739 L484 720 L493 698Z`,
+      "#1d1816",
+    );
+    contour(
+      `M529 700 Q517 721 515 738 L517 755
+      Q526 772 536 760 L539 735 L550 712Z`,
+      "#211915",
+    );
+    contour(`M736 585 L668 588 Q655 594 631 596 Q615 598 599 606
+      Q583 603 565 609 Q551 613 534 614 L508 625
+      Q483 624 469 630 Q437 619 410 631 Q389 631 375 641
+      Q368 650 385 653 Q396 655 408 650 Q419 653 435 646
+      Q446 653 469 655 Q474 664 492 665 Q482 681 460 688
+      Q446 694 451 704 Q458 716 477 709 L505 695 L518 692
+      Q522 709 537 711 Q557 725 571 716 Q593 713 632 680
+      Q652 677 673 686 Q704 696 736 697Z`);
+    contour(
+      "M467 633 Q472 650 491 663 Q475 661 467 633M485 634 Q495 649 518 648 Q509 656 505 663 Q490 656 485 634M519 689 Q565 665 590 649 Q580 679 547 683 Q534 686 553 707Z",
+      "#ac82553e",
+      "transparent",
+    );
+    contour(
+      "M452 698 Q458 689 468 692 L475 703 Q455 714 452 698M508 672 Q534 635 566 632 L537 654Z",
+      "#f7c99433",
+      "transparent",
+    );
+    c.restore();
     for (let i = 0; i < 8200; i++) {
       c.fillStyle = r() < 0.53 ? "#141311" : cream;
       dot(normal() * 74, normal() * 73, r() * 1.8, r() * 0.52);
@@ -157,7 +235,7 @@ function scene() {
     c.fillStyle = "#171512";
     star(0, -25, 7);
     star(24, 48, 5);
-    star(-65, 29, 5);
+    star(-68, 42, 5);
     star(-3, 74, 5);
     c.fillStyle = cream;
     for (let i = 0; i < 44; i++) {
@@ -332,19 +410,12 @@ motion.onclick = () => {
   last = performance.now();
   label();
 };
-const choices = document.querySelectorAll("[data-mode]");
 function select(n) {
   mode = n;
-  choices.forEach((b, i) => b.setAttribute("aria-pressed", i === mode));
   scene();
 }
-const projects = ["contact", "galaxy", "tide"];
-choices.forEach(
-  (button, i) =>
-    (button.onclick = () => (location.hash = "projects/" + projects[i])),
-);
 function route() {
-  const [page, item] = location.hash.slice(1).split("/");
+  const [page, item, view] = location.hash.slice(1).split("/");
   const id = ["projects", "notes", "library", "about"].includes(page)
     ? page
     : "home";
@@ -362,16 +433,18 @@ function route() {
     id === "home"
       ? "Aphelion"
       : document.querySelector("#" + id + " h1").textContent + " · Aphelion";
-  if (id === "library") showBook(item);
-  if (changed) document.querySelector("main").scrollTop = 0;
+  if (id === "library") showBook(item, view === "detail");
+  if (id === "projects" || id === "notes") showJournal(id, item);
+  if (changed || id !== "library" || view === "detail")
+    document.querySelector("main").scrollTop = 0;
   const n =
     id === "library"
       ? 3
       : id === "notes"
         ? 2
         : id === "projects"
-          ? projects.includes(item)
-            ? projects.indexOf(item)
+          ? works.some((w) => w.id === item)
+            ? works.findIndex((w) => w.id === item)
             : 1
           : 0;
   if (changed || n !== mode) select(n);
