@@ -78,7 +78,7 @@ function scene() {
       if (bright) {
         t = [
           -2.48, -2.27, -2.12, -1.72, -1.51, -1.4, -1.23, -0.99, -0.85, -0.71,
-          -0.52, -0.38, 0.58, 0.92, 1.12, 1.6, 1.9, 2.2, 2.45, 2.62, 2.74, 3.35,
+          -0.52, -0.38, 0.58, 0.92, 1.12, 1.6, 1.9, 2.2, 2.45, 2.62, 2.74, 3.61,
           4.8, 5.18,
         ][i];
         len = 190 + r() * 485;
@@ -164,6 +164,9 @@ function scene() {
       }
     }
     c.restore();
+    if (!document.querySelector("#home").hidden) {
+      moon(c, portrait ? 197 : 508, portrait ? -155 : -222, portrait ? 54 : 55);
+    }
   }
   // Fine paper grain
   const grain = document.createElement("canvas");

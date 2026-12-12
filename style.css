@@ -1,12 +1,14 @@
 @font-face {
-  font-family: C;
-  src: url(fonts/regular.ttf);
+  font-family: Space;
+  src: url(fonts/space-grotesk.woff2);
+  font-display: swap;
 }
 @font-face {
-  font-family: C;
-  src: url(fonts/italic.ttf);
-  font-style: italic;
+  font-family: Telemetry;
+  src: url(fonts/space-mono.woff2);
+  font-display: swap;
 }
+
 * {
   box-sizing: border-box;
 }
@@ -15,13 +17,13 @@ body {
   background: #141311;
   color: #dfd5c7;
   font:
-    clamp(16px, 1.04vw, 22px) C,
-    serif;
+    clamp(13px, 1vw, 19px) Space,
+    sans-serif;
   letter-spacing: 0.025em;
   height: 100dvh;
   overflow: hidden;
 }
-canvas {
+body > canvas {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -163,20 +165,83 @@ aside a:after {
 h1 {
   margin: 0.05em 0 0.21em;
   line-height: 1.23;
-  font: italic 5.1vw/1.22 C;
+  font: 500 3.85vw/1.25 Space;
   letter-spacing: 0.09em;
   padding-bottom: 0.15em;
   border-bottom: 1px solid #e9daca36;
 }
 p {
-  font: italic 1.31vw/1.45 C;
+  font: clamp(13px, 1.12vw, 22px) / 1.55 Space;
   letter-spacing: 0.052em;
   margin: 0;
 }
 #home h1 {
-  transform-origin: left;
-  transform: scaleX(1.08);
-  width: 92%;
+  margin: 0.35em 0;
+  padding-bottom: 0.46em;
+}
+#home img {
+  width: min(27vw, 52vh);
+  display: block;
+}
+.logo img {
+  width: clamp(110px, 8.4vw, 185px);
+  display: block;
+}
+.logo:after {
+  height: 180%;
+  top: -28%;
+}
+.logo span {
+  top: -65%;
+}
+nav,
+aside,
+footer,
+small,
+em,
+#about a {
+  font-family: Telemetry, monospace;
+  text-transform: uppercase;
+  font-style: normal;
+}
+nav,
+aside,
+small {
+  font-size: clamp(11px, 0.85vw, 17px);
+  letter-spacing: 0.1em;
+}
+h1 {
+  text-transform: uppercase;
+}
+.mascot {
+  position: absolute;
+  bottom: 15%;
+  left: 5%;
+  width: clamp(77px, 7vw, 140px);
+  opacity: 0.87;
+  transition:
+    opacity 0.3s,
+    transform 0.35s;
+}
+.mascot:hover {
+  opacity: 1;
+  transform: translateY(-5px);
+}
+#cat {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+body:has(#about:not([hidden])) .mascot {
+  left: auto;
+  right: 9%;
+  width: 19vw;
+  bottom: 23%;
+  pointer-events: none;
+}
+body:has(#home:not([hidden]), #about:not([hidden])) .instrument,
+body:has(#projects:not([hidden]), #notes:not([hidden])) .mascot {
+  display: none;
 }
 #about,
 #notes,
@@ -185,7 +250,7 @@ p {
 }
 #about p,
 details p {
-  font-size: clamp(18px, 1.4vw, 32px);
+  font-size: clamp(15px, 1.2vw, 24px);
   letter-spacing: 0.02em;
   margin: 0.65em 0;
 }
@@ -208,7 +273,7 @@ aside {
   right: 5%;
   top: 60%;
   width: 10.2vw;
-  min-width: 152px;
+  min-width: 165px;
   display: grid;
   gap: 1em;
 }
@@ -228,7 +293,7 @@ aside a:after {
   position: absolute;
   left: 5.2%;
   top: 17.5%;
-  font: 200 2.1vw C;
+  font: 2vw Telemetry;
   opacity: 0.7;
 }
 .second {
@@ -245,7 +310,7 @@ aside a:after {
 }
 footer {
   bottom: 5%;
-  font-size: clamp(12px, 0.82vw, 18px);
+  font-size: clamp(10px, 0.72vw, 16px);
   letter-spacing: 0.09em;
 }
 .scale:before {
@@ -328,10 +393,10 @@ b:nth-child(4) {
     max-width: 85vw;
   }
   h1 {
-    font-size: clamp(44px, 12vw, 86px);
+    font-size: clamp(32px, 9vw, 62px);
   }
   p {
-    font-size: clamp(16px, 3.4vw, 23px);
+    font-size: clamp(12px, 3.35vw, 20px);
   }
   aside,
   .instrument,
@@ -376,7 +441,7 @@ b:nth-child(4) {
 }
 @media (min-aspect-ratio: 1.01) {
   #home p {
-    font-size: 1.39vw;
+    font-size: max(12px, 1.08vw);
   }
 }
 @media (max-width: 780px) and (orientation: landscape) {
@@ -392,5 +457,29 @@ b:nth-child(4) {
     width: 30vw;
     max-height: 62dvh;
     overflow: auto;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #home img {
+    width: min(72vw, 460px);
+  }
+  .mascot {
+    display: none;
+  }
+  body:has(#about:not([hidden])) .mascot {
+    display: block;
+    top: 38%;
+    right: 7%;
+    width: clamp(72px, 22vw, 150px);
+  }
+  nav {
+    font-size: clamp(10px, 2.7vw, 14px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mascot {
+    width: 12vh;
+    bottom: 13%;
   }
 }
