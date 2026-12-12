@@ -94,14 +94,8 @@ function showBook(id, detail = false) {
       ? a.setAttribute("aria-current", "true")
       : a.removeAttribute("aria-current"),
   );
-  const shelf = el("shelf"),
-    selected = shelf.children[bookIndex];
-  shelf.scrollLeft =
-    selected.offsetLeft -
-    shelf.offsetLeft -
-    (shelf.clientWidth - selected.offsetWidth) / 2;
   paintCover(book);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+  if (!paused && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     el("cover").animate(
       [
         { opacity: 0.35, transform: "translateX(9px)" },
@@ -110,14 +104,14 @@ function showBook(id, detail = false) {
       { duration: 350 },
     );
 }
-addEventListener("keydown", (e) => {
-  if (el("library").hidden || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft")
-    location.hash = destination(e.key === "ArrowRight" ? 1 : -1);
-  if (e.key === "Escape" && inDetail()) location.hash = link(bookIndex);
-});
+// The grain texture is static. Reuse the last few jackets during browsing.
+const jackets = new Map();
 function paintCover(book) {
   const g = el("cover").getContext("2d");
+  if (jackets.has(book.id)) {
+    g.drawImage(jackets.get(book.id), 0, 0);
+    return;
+  }
   let seed = book.year;
   const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const { color, id } = book;
@@ -218,10 +212,15 @@ function paintCover(book) {
     g.fillStyle = r() > 0.5 ? "#ffeccc21" : "#09090735";
     g.fillRect(r() * 640, r() * 940, 1.6, 1.6);
   }
+  if (document.fonts.status === "loaded") {
+    const canvas = document.createElement("canvas");
+    canvas.width = g.canvas.width;
+    canvas.height = g.canvas.height;
+    canvas.getContext("2d").drawImage(g.canvas, 0, 0);
+    if (jackets.size >= 5) jackets.delete(jackets.keys().next().value);
+    jackets.set(book.id, canvas);
+  }
 }
-document.fonts.ready.then(() => {
-  if (!el("library").hidden) paintCover(books[bookIndex]);
-});
 function clock() {
   el("clock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
 }
@@ -285,42 +284,13 @@ const reading = {
 const inDetail = () => el("library").classList.contains("detail");
 const destination = (delta) =>
   link(bookIndex + delta) + (inDetail() ? "/detail" : "");
-let amount = 0,
-  lastWheel = -Infinity,
-  lastTurn = -Infinity;
-window.addEventListener(
-  "wheel",
-  (e) => {
-    if (el("library").hidden || inDetail() || e.ctrlKey || e.metaKey) return;
-    const main = document.querySelector("main");
-    const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (
-      !horizontal &&
-      main.scrollHeight > main.clientHeight + 2 &&
-      !e.target.closest(".exhibit")
-    )
-      return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 180) amount = 0;
-    lastWheel = now;
-    if (now - lastTurn < 440) return;
-    amount +=
-      (horizontal ? e.deltaX : e.deltaY) *
-      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 640 : 1);
-    if (Math.abs(amount) >= 38) {
-      location.hash = destination(Math.sign(amount));
-      amount = 0;
-      lastTurn = now;
-    }
-  },
-  { passive: false },
-);
+let touchTap = false;
 let drag = null,
   ignoreClick = false;
 const jacket = el("jacket");
 jacket.onpointerdown = (e) => {
   ignoreClick = false;
+  touchTap = false;
   if (inDetail() || !e.isPrimary || e.button !== 0) return;
   drag = { x: e.clientX, y: e.clientY };
   jacket.setPointerCapture(e.pointerId);
@@ -338,12 +308,31 @@ jacket.onpointerup = (e) => {
   const dx = e.clientX - drag.x;
   if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
     ignoreClick = true;
-    location.hash = destination(-Math.sign(dx));
+    navigate(destination(-Math.sign(dx)));
+  } else if (
+    e.pointerType === "touch" &&
+    !ignoreClick &&
+    Math.hypot(dx, e.clientY - drag.y) < 9
+  ) {
+    touchTap = true;
   }
   drag = null;
   jacket.style.translate = "";
 };
+// A fresh tap during the jacket's return transition can lose its synthetic
+// click. Handle it on touchend and suppress only this tap's default click.
+jacket.addEventListener(
+  "touchend",
+  (e) => {
+    if (!touchTap || e.touches.length || !e.cancelable) return;
+    touchTap = false;
+    e.preventDefault();
+    navigate(jacket.hash);
+  },
+  { passive: false },
+);
 jacket.onpointercancel = () => {
+  touchTap = false;
   drag = null;
   jacket.style.translate = "";
 };

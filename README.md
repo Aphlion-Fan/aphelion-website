@@ -4,7 +4,7 @@ A static personal portfolio with three interactive Canvas studies. Open `index.h
 
 - Move the pointer to displace particles. Click or tap to scatter more.
 - Select a study in Projects. Use the waveform at the lower right to pause or resume motion. The initial state follows the device's reduced-motion setting.
-- Edit the biography, notes and profile links in `index.html`. The canvas scenes are in `sky.js`, with responsive layout in `style.css`.
+- Edit the biography and profile links in `index.html`, and field notes in `journal.js`. The canvas scenes are in `sky.js`, with responsive layout in `style.css`.
 
 Space Grotesk and Space Mono are bundled under the SIL Open Font License. See the license files in [fonts](fonts). The custom Aphelion lettering lives in `aphelion.svg`.
 
@@ -21,3 +21,16 @@ Projects have direct links at `#projects/contact`, `#projects/galaxy` and `#proj
 Open a jacket or select Book details to read the book's themes, critical lens and discussion question. Each title has a link such as `#library/dune/detail`. Wheel over the jacket, drag it horizontally or swipe to change books on the shelf. Escape returns from a detail page to the selected title. Store additional commentary under the matching book id in `reading`.
 
 The study and note pairs in `journal.js` share slugs. For example, `#projects/tide` and `#notes/tide` link to each other.
+
+## Navigation and search
+
+- Use the wheel or arrow keys in Projects, Notes and the Library shelf. Up and down scroll readable text first. At the start or end, make a fresh wheel gesture to change entries. A horizontal swipe across the project or text also moves between entries.
+- A book detail keeps vertical scrolling for reading. Use left and right, or the controls at the end, to change books. Escape returns to the shelf.
+- The magnifier, `/` or Ctrl/Command + K opens the site index. Search terms match titles, categories, body text, authors and publication years. Arrow keys move between matches, Enter opens a result and Escape closes the dialog.
+- Bookmark icons store only item paths in this browser's local storage under `aphelion-saved-v1`. If unavailable, the list lasts for the current tab. Find it under Saved in the index.
+- Copy link uses the current page address. A cloud development preview still requires access to the preview environment.
+- `navigation.js` handles canonical hashes, history and input gestures. `index-tools.js` builds the local index from the study and book data.
+
+## Regression checks
+
+With the site running on port 3000 and Python Playwright plus Chromium installed, run `python tests/navigation.py`. Set `SITE_URL` to override the local server URL. No build dependencies are needed to serve the site.

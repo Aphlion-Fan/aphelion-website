@@ -72,12 +72,9 @@ function showJournal(page, slug) {
       : a.removeAttribute("aria-current"),
   );
   document.title = (notes ? w.note : w.name) + " · Aphelion";
-  const active = list.children[i];
-  if (list.scrollWidth > list.clientWidth)
-    list.scrollLeft +=
-      active.getBoundingClientRect().left -
-      list.getBoundingClientRect().left -
-      (list.clientWidth - active.offsetWidth) / 2;
+  const pager = el(notes ? "notePager" : "projectPager");
+  const name = notes ? "note" : "project";
+  pager.innerHTML = `<a href="#${page}/${works[(i + works.length - 1) % works.length].id}" aria-label="Previous ${name}">←</a><span>${pad(i + 1)} / ${pad(works.length)}</span><a href="#${page}/${works[(i + 1) % works.length].id}" aria-label="Next ${name}">→</a>`;
   if (!notes) {
     el("workName").textContent = w.name;
     el("medium").textContent = "Study " + pad(i + 1) + " / Canvas 2D";

@@ -1,0 +1,269 @@
+// Hash links are real destinations, including when opened in a new tab.
+const mainPane = document.querySelector("main");
+const routes = {
+  projects: { items: works, start: 1 },
+  notes: { items: works, start: 0 },
+  library: { items: books, start: 0 },
+};
+let locationState;
+function resolveRoute(hash) {
+  const [name, slug, view] = hash.slice(1).split("/");
+  const group = Object.hasOwn(routes, name) ? routes[name] : null;
+  const page = group ? name : name === "about" ? "about" : "home";
+  let index = group?.items.findIndex((row) => row.id === slug) ?? -1;
+  if (group && index < 0) index = group.start;
+  const item = group?.items[index]?.id;
+  const detail = page === "library" && slug === item && view === "detail";
+  const url = "#" + page + (item ? "/" + item : "") + (detail ? "/detail" : "");
+  return { page, group, index, item, detail, url };
+}
+function alignSelection() {
+  const active = document.querySelector(
+    'section:not([hidden]) [aria-current="true"]',
+  );
+  if (!active || !active.clientWidth) return;
+  const list = active.parentElement;
+  if (list.scrollWidth > list.clientWidth)
+    list.scrollLeft +=
+      active.getBoundingClientRect().left -
+      list.getBoundingClientRect().left -
+      (list.clientWidth - active.offsetWidth) / 2;
+}
+const panes = [
+  mainPane,
+  ...document.querySelectorAll(".essay,.record,.projectInfo"),
+];
+history.scrollRestoration = "manual";
+function navigate(hash) {
+  const target = resolveRoute(hash);
+  if (target.url === locationState.url) {
+    panes.forEach((p) => (p.scrollTop = 0));
+    return;
+  }
+  history.replaceState(
+    { offsets: panes.map((p) => p.scrollTop) },
+    "",
+    location.href,
+  );
+  history.pushState(null, "", target.url);
+  renderRoute();
+}
+function renderRoute() {
+  const old = locationState;
+  const next = resolveRoute(location.hash);
+  const { page, item, index, detail, url } = next;
+  if (location.hash && location.hash !== url)
+    history.replaceState(history.state, "", url);
+  locationState = next;
+  const changed = old?.page !== page;
+  document.body.dataset.page = page;
+  document
+    .querySelectorAll("section")
+    .forEach((section) => (section.hidden = section.id !== page));
+  document.querySelectorAll("nav a").forEach((a) => {
+    if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  document.querySelector("aside").hidden = page !== "home";
+  document.title = page === "home" ? "Aphelion" : "About · Aphelion";
+  if (page === "library") showBook(item, detail);
+  if (page === "projects" || page === "notes") showJournal(page, item);
+  refreshTools();
+  alignSelection();
+  panes.forEach(
+    (pane, i) => (pane.scrollTop = history.state?.offsets?.[i] || 0),
+  );
+  if (
+    old &&
+    (changed ||
+      old.detail !== detail ||
+      !document.activeElement.getClientRects().length)
+  )
+    mainPane.focus({ preventScroll: true });
+  const n =
+    page === "library"
+      ? 3
+      : page === "notes"
+        ? 2
+        : page === "projects"
+          ? index
+          : 0;
+  if (changed || n !== mode) {
+    mode = n;
+    scene();
+  }
+  if (changed || old.detail !== detail) {
+    wheelTime = -Infinity;
+  }
+}
+addEventListener("hashchange", () => {
+  if (el("finder").open) el("finder").close();
+  renderRoute();
+});
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (
+    !a ||
+    e.defaultPrevented ||
+    e.button !== 0 ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.metaKey
+  )
+    return;
+  e.preventDefault();
+  if (el("finder").open) el("finder").close();
+  navigate(a.hash);
+});
+function step(delta) {
+  const { group, page, index, detail } = locationState;
+  if (!group) return;
+  const row =
+    group.items[(index + delta + group.items.length) % group.items.length];
+  navigate("#" + page + "/" + row.id + (detail ? "/detail" : ""));
+}
+function availablePane(target) {
+  const inner =
+    target.closest(".essay,.record,.projectInfo,.projectList,.noteList") ||
+    (locationState.detail ? document.querySelector(".record") : null);
+  if (
+    inner &&
+    inner.scrollHeight > inner.clientHeight + 2 &&
+    getComputedStyle(inner).overflowY === "auto"
+  )
+    return inner;
+  if (
+    mainPane.scrollHeight > mainPane.clientHeight + 2 &&
+    getComputedStyle(mainPane).overflowY === "auto"
+  )
+    return mainPane;
+}
+function canScroll(pane, dir) {
+  return dir > 0
+    ? pane.scrollTop + pane.clientHeight < pane.scrollHeight - 2
+    : pane.scrollTop > 2;
+}
+// Consume only one item per wheel gesture. At the end of a long article,
+// wait for a fresh gesture before crossing into the adjacent entry.
+let wheelTime = -Infinity,
+  wheelDir = 0,
+  sum = 0,
+  locked = false,
+  readingScroll = false;
+addEventListener(
+  "wheel",
+  (e) => {
+    const { group, detail } = locationState;
+    if (
+      !group ||
+      el("finder").open ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.defaultPrevented
+    )
+      return;
+    const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const delta =
+      (horizontal ? e.deltaX : e.deltaY) *
+      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 640 : 1);
+    if (!delta) return;
+    if (detail) {
+      const pane = availablePane(e.target);
+      if (pane && !horizontal) {
+        e.preventDefault();
+        pane.scrollTop += delta;
+      }
+      return;
+    }
+    const dir = Math.sign(delta),
+      now = e.timeStamp;
+    if (now - wheelTime > 155 || dir !== wheelDir) {
+      sum = 0;
+      locked = false;
+      readingScroll = false;
+    }
+    wheelTime = now;
+    wheelDir = dir;
+    e.preventDefault();
+    if (locked) return;
+    const pane =
+      !horizontal &&
+      !e.target.closest("#entries,#works,#shelf,.exhibit") &&
+      availablePane(e.target);
+    if (pane && canScroll(pane, dir)) {
+      pane.scrollTop += delta;
+      readingScroll = true;
+      return;
+    }
+    if (readingScroll) return;
+    sum += delta;
+    if (Math.abs(sum) >= 34) {
+      locked = true;
+      step(dir);
+    }
+  },
+  { passive: false },
+);
+addEventListener("keydown", (e) => {
+  if (
+    el("finder").open ||
+    e.defaultPrevented ||
+    e.isComposing ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    e.target.closest("input,textarea,[contenteditable]")
+  )
+    return;
+  if (e.key === "Escape" && locationState.detail) {
+    navigate(link(bookIndex));
+    return;
+  }
+  if (!locationState.group) return;
+  if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(e.key)) {
+    const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+    const vertical = ["ArrowUp", "ArrowDown"].includes(e.key);
+    const pane = vertical && availablePane(e.target);
+    if (pane && canScroll(pane, dir)) {
+      e.preventDefault();
+      pane.scrollTop += 60;
+      return;
+    }
+    if (vertical && locationState.detail) return;
+    e.preventDefault();
+    step(dir);
+  }
+});
+// Swipe on the work or the article, preserving native vertical reading.
+let swipe = null;
+addEventListener(
+  "touchstart",
+  (e) => {
+    swipe = null;
+    if (
+      e.touches.length !== 1 ||
+      el("finder").open ||
+      !["projects", "notes"].includes(locationState.page) ||
+      e.target.closest("a,button,#works,#entries,header,footer")
+    )
+      return;
+    swipe = e.touches[0];
+  },
+  { passive: true },
+);
+addEventListener("touchcancel", () => (swipe = null));
+addEventListener("touchend", (e) => {
+  if (!swipe) return;
+  const dx = e.changedTouches[0].clientX - swipe.clientX,
+    dy = e.changedTouches[0].clientY - swipe.clientY;
+  swipe = null;
+  if (
+    Math.abs(dx) > 52 &&
+    Math.abs(dx) > Math.abs(dy) * 1.6 &&
+    !getSelection().toString()
+  )
+    step(-Math.sign(dx));
+});
