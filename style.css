@@ -1,0 +1,396 @@
+@font-face {
+  font-family: C;
+  src: url(fonts/regular.ttf);
+}
+@font-face {
+  font-family: C;
+  src: url(fonts/italic.ttf);
+  font-style: italic;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #141311;
+  color: #dfd5c7;
+  font:
+    clamp(16px, 1.04vw, 22px) C,
+    serif;
+  letter-spacing: 0.025em;
+  height: 100dvh;
+  overflow: hidden;
+}
+canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+a,
+button,
+summary {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    text-shadow 0.3s;
+}
+a:hover,
+button:hover,
+summary:hover,
+[aria-pressed="true"] {
+  color: #fff6e7;
+  text-shadow: 0 0 12px #ffeccc99;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+header,
+footer,
+nav,
+.phases {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  position: absolute;
+  left: 5.25%;
+  right: 5%;
+  gap: 2vw;
+}
+header {
+  top: 3.6%;
+}
+.logo {
+  position: relative;
+  font-size: 1.34em;
+  letter-spacing: 0.12em;
+}
+.logo:after {
+  content: "";
+  position: absolute;
+  width: 95%;
+  height: 98%;
+  top: 22%;
+  left: 25%;
+  border: 1px solid #e5d9ca99;
+  border-radius: 100%;
+  transform: rotate(-21deg);
+  mask-image: linear-gradient(140deg, transparent 28%, black 42%);
+}
+.logo span {
+  position: absolute;
+  left: 115%;
+  top: -9%;
+  font-size: 0.55em;
+}
+.rule,
+.scale {
+  height: 1px;
+  background: linear-gradient(90deg, #dacdb977, transparent);
+  flex: 1;
+  position: relative;
+}
+.rule {
+  margin-left: 0.6vw;
+  margin-right: 7vw;
+}
+.rule i {
+  position: absolute;
+  left: 34%;
+  transform: translateY(-47%) scale(0.65, 1.6);
+  font-style: normal;
+  text-shadow: 0 0 6px;
+}
+nav {
+  gap: 3.35vw;
+}
+nav a {
+  position: relative;
+}
+nav a[aria-current]:after {
+  content: "";
+  position: absolute;
+  bottom: -0.6em;
+  left: -0.7em;
+  right: -0.7em;
+  height: 1px;
+  background: currentColor;
+}
+.external {
+  display: flex;
+  margin-left: 1.7vw;
+}
+main {
+  position: absolute;
+  left: 9%;
+  top: 47%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 32vw;
+  text-shadow: 0 2px 8px #000;
+}
+section {
+  animation: appear 0.65s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+small {
+  font-size: 1em;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 2.7vw;
+}
+small:after,
+aside a:after {
+  content: "";
+  width: 2vw;
+  height: 1px;
+  background: currentColor;
+}
+h1 {
+  margin: 0.05em 0 0.21em;
+  line-height: 1.23;
+  font: italic 5.1vw/1.22 C;
+  letter-spacing: 0.09em;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid #e9daca36;
+}
+p {
+  font: italic 1.31vw/1.45 C;
+  letter-spacing: 0.052em;
+  margin: 0;
+}
+#home h1 {
+  transform-origin: left;
+  transform: scaleX(1.08);
+  width: 92%;
+}
+#about,
+#notes,
+#projects {
+  width: 25vw;
+}
+#about p,
+details p {
+  font-size: clamp(18px, 1.4vw, 32px);
+  letter-spacing: 0.02em;
+  margin: 0.65em 0;
+}
+section button,
+summary {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0.6em 0;
+  border-bottom: 1px solid #dfd5c73d;
+}
+summary:after {
+  content: "+";
+}
+details[open] summary:after {
+  content: "−";
+}
+aside {
+  position: absolute;
+  right: 5%;
+  top: 60%;
+  width: 10.2vw;
+  min-width: 152px;
+  display: grid;
+  gap: 1em;
+}
+aside a {
+  display: flex;
+  align-items: center;
+  gap: 1.8vw;
+}
+aside span {
+  flex: 1;
+}
+aside a:after {
+  width: 1.35vw;
+  opacity: 0.75;
+}
+.cross {
+  position: absolute;
+  left: 5.2%;
+  top: 17.5%;
+  font: 200 2.1vw C;
+  opacity: 0.7;
+}
+.second {
+  left: auto;
+  right: 4.7%;
+  top: 77%;
+}
+.instrument {
+  position: absolute;
+  left: 4.2%;
+  width: 5.2%;
+  bottom: 19%;
+  opacity: 0.85;
+}
+footer {
+  bottom: 5%;
+  font-size: clamp(12px, 0.82vw, 18px);
+  letter-spacing: 0.09em;
+}
+.scale:before {
+  content: "";
+  position: absolute;
+  left: 23%;
+  width: 55%;
+  height: 7px;
+  top: -3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e6d9c686 0 1px,
+    transparent 1px 1.5vw
+  );
+}
+.phases {
+  gap: 1.85vw;
+}
+b {
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 100%;
+  box-shadow: inset -2px 0 currentColor;
+}
+b:nth-child(2) {
+  box-shadow: inset -4px 0;
+}
+b:nth-child(3) {
+  background: currentColor;
+}
+b:nth-child(n + 4) {
+  transform: rotate(180deg);
+}
+b:nth-child(4) {
+  box-shadow: inset -4px 0;
+}
+#motion {
+  display: flex;
+  width: 10vw;
+  height: 36px;
+  align-items: flex-end;
+  border-bottom: 1px solid #dfd5c74a;
+  gap: 1px;
+  padding: 0 3px;
+  transform: translateY(-17px);
+}
+#motion i {
+  background: currentColor;
+  flex: 1;
+  animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+  }
+}
+.paused i {
+  animation: none !important;
+  height: 2px !important;
+}
+@media (max-aspect-ratio: 1/1) {
+  header {
+    top: 4%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 3vh;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+  }
+  .rule {
+    margin-left: 7vw;
+  }
+  main {
+    left: 8%;
+    top: 73%;
+    max-width: 85vw;
+  }
+  h1 {
+    font-size: clamp(44px, 12vw, 86px);
+  }
+  p {
+    font-size: clamp(16px, 3.4vw, 23px);
+  }
+  aside,
+  .instrument,
+  footer span,
+  .cross {
+    display: none;
+  }
+  .phases {
+    gap: 5vw;
+  }
+  #motion {
+    width: 17vw;
+  }
+  .scale:before {
+    background-size: 6vw;
+  }
+  #about,
+  #notes,
+  #projects {
+    width: min(80vw, 420px);
+  }
+  body:has(section:not(#home):not([hidden])) main {
+    top: 65%;
+    max-height: 55dvh;
+    overflow: auto;
+    background: radial-gradient(ellipse at left, #141311ee, transparent);
+  }
+  small {
+    gap: 6vw;
+  }
+  small:after {
+    width: 8vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  section {
+    animation: none;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+@media (min-aspect-ratio: 1.01) {
+  #home p {
+    font-size: 1.39vw;
+  }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  aside {
+    display: none;
+  }
+  #home p {
+    font-size: 1.65vw;
+  }
+  #notes,
+  #projects,
+  #about {
+    width: 30vw;
+    max-height: 62dvh;
+    overflow: auto;
+  }
+}
