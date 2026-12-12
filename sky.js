@@ -34,7 +34,7 @@ function scene() {
   const portrait = w <= h,
     ratio = Math.min(devicePixelRatio, 2);
   s = portrait ? Math.min(w / 650, h / 930) : Math.min(w / 1580, h / 845);
-  x = w * (portrait ? 0.5 : 0.523);
+  x = w * (portrait || mode === 3 ? 0.5 : 0.523);
   y =
     h *
     (portrait
@@ -42,6 +42,7 @@ function scene() {
         ? 0.395
         : 0.31
       : 0.493);
+  if (mode === 3 && portrait) y = h * 0.405;
   for (const ctx of [c, d]) {
     const scale =
       enhanced && ctx === d
@@ -124,23 +125,38 @@ function scene() {
       c.globalAlpha = 1;
       c.fill(new Path2D(path));
     }
+    // Open palm below, relaxed curled fingers above. Each digit has its own contour.
     hand(
-      "M-210 110 L-78 58 Q-55 48 -48 31 L-41 10 Q-36 4 -35 14 L-37 30 Q-33 33 -21 23 L2 9 Q13 5 8 12 L-15 30 L0 20 Q7 17 4 23 L-15 40 Q-22 54 -49 64 L-178 158Z",
-      -142,
-      108,
+      `M-204 109 Q-102 70 -76 49 C-62 36 -61 20 -51 12
+      L-44 2 C-41 -3 -36 1 -38 8 L-44 24 Q-46 32 -36 26
+      L-17 15 L-1 8 C5 5 8 10 3 14 L-12 23 L-27 34
+      Q-28 36 -23 34 L-6 25 L8 21 C15 19 16 25 10 28
+      L-4 34 L-23 46 Q-23 48 -19 47 L-2 40 L6 38
+      C12 37 12 42 7 44 L-8 51 L-23 57 Q-24 59 -20 59
+      L-5 56 C1 55 2 60 -4 62 L-30 71 Q-47 77 -59 78
+      Q-81 83 -168 164Z`,
+      -147,
+      112,
     );
     hand(
-      "M155 -133 L60 -47 Q47 -40 31 -27 L10 -12 Q6 -7 13 -8 L34 -18 L28 -9 L27 5 Q30 11 32 4 L35 -7 L41 -13 L38 -2 Q42 9 46 2 L53 -11 Q63 -16 68 -30 L183 -92Z",
-      128,
-      -100,
+      `M168 -144 Q91 -70 70 -62 Q51 -59 40 -50
+      L21 -43 C15 -40 18 -35 24 -36 L40 -39
+      Q32 -32 21 -23 L10 -14 C5 -10 8 -5 14 -8
+      L30 -17 L44 -25 Q47 -25 44 -21 L36 -11 L33 4
+      C32 11 39 11 41 5 L45 -6 L54 -15 Q56 -15 55 -12
+      L50 -3 L50 9 C51 15 57 14 58 8 L59 0 L66 -9
+      Q68 -10 67 -7 L65 1 L67 9 C69 14 74 12 74 7
+      L74 0 L81 -14 Q87 -26 94 -36 L204 -92Z`,
+      143,
+      -106,
     );
-    for (let i = 0; i < 14500; i++) {
+    for (let i = 0; i < 8200; i++) {
       c.fillStyle = r() < 0.53 ? "#141311" : cream;
       dot(normal() * 74, normal() * 73, r() * 1.8, r() * 0.52);
     }
     c.fillStyle = "#171512";
     star(0, -25, 7);
-    star(17, 42, 6);
+    star(24, 48, 5);
     star(-65, 29, 5);
     star(-3, 74, 5);
     c.fillStyle = cream;
@@ -194,12 +210,10 @@ function scene() {
   c.fillStyle = c.createPattern(grain, "repeat");
   c.fillRect(0, 0, sky.width, sky.height);
   c.restore();
-  points = Array.from({ length: mode ? 9500 : 2200 }, () => [
-    r(),
-    r(),
-    normal(),
-    r(),
-  ]);
+  points = Array.from(
+    { length: mode === 3 ? 1800 : mode ? 9500 : 2200 },
+    () => [r(), r(), normal(), r()],
+  );
   draw();
 }
 function draw() {
@@ -213,7 +227,16 @@ function draw() {
         b,
         t = u * TAU,
         L;
-      if (mode === 1) {
+      if (mode === 3) {
+        const angle = t + time * (0.075 + 0.03 * k),
+          radius = 228 + v * 184 + z * 6;
+        a = radius * cos(angle);
+        b = radius * sin(angle) * 0.44 - a * 0.38 + z * 9;
+        if (w <= h) {
+          a *= 0.8;
+          b *= 0.8;
+        }
+      } else if (mode === 1) {
         L = v * v * 355;
         t =
           (Math.floor(u * 4) * Math.PI) / 2 +
@@ -315,19 +338,43 @@ function select(n) {
   choices.forEach((b, i) => b.setAttribute("aria-pressed", i === mode));
   scene();
 }
-choices.forEach((b, i) => (b.onclick = () => select(i)));
+const projects = ["contact", "galaxy", "tide"];
+choices.forEach(
+  (button, i) =>
+    (button.onclick = () => (location.hash = "projects/" + projects[i])),
+);
 function route() {
-  const id = ["projects", "notes", "about"].includes(location.hash.slice(1))
-    ? location.hash.slice(1)
+  const [page, item] = location.hash.slice(1).split("/");
+  const id = ["projects", "notes", "library", "about"].includes(page)
+    ? page
     : "home";
+  const changed = document.body.dataset.page !== id;
+  document.body.dataset.page = id;
   document
     .querySelectorAll("section")
     .forEach((el) => (el.hidden = el.id !== id));
-  document
-    .querySelectorAll("nav a")
-    .forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + id));
+  document.querySelectorAll("nav a").forEach((a) => {
+    if (a.hash === "#" + id) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   document.querySelector("aside").hidden = id !== "home";
-  select(id === "projects" ? 1 : id === "notes" ? 2 : 0);
+  document.title =
+    id === "home"
+      ? "Aphelion"
+      : document.querySelector("#" + id + " h1").textContent + " · Aphelion";
+  if (id === "library") showBook(item);
+  if (changed) document.querySelector("main").scrollTop = 0;
+  const n =
+    id === "library"
+      ? 3
+      : id === "notes"
+        ? 2
+        : id === "projects"
+          ? projects.includes(item)
+            ? projects.indexOf(item)
+            : 1
+          : 0;
+  if (changed || n !== mode) select(n);
 }
 onhashchange = route;
 let timer;

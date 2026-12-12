@@ -11,3 +11,9 @@ Space Grotesk and Space Mono are bundled under the SIL Open Font License. See th
 ## Stellar current preview
 
 The home scene combines two cached dust disks with projected orbital trails and foreground stars. Move the pointer to tilt the disk or click the background to trigger a collapse and outward pulse. Open `?classic` for the original monochrome scene. The motion toggle and reduced-motion preference apply to both versions.
+
+## Library
+
+Open `#library` to browse the sample science fiction shelf. The data is in the `books` array in `library.js`. Use a stable, unique lowercase slug for each id so links like `#library/dune` keep working. Replace the sample records with your own titles and update `shelfLabel` in `index.html`. The cover art is generated locally. Left and right arrow keys, the title list and the previous/next controls all update browser history.
+
+Projects have direct links at `#projects/contact`, `#projects/galaxy` and `#projects/tide`.
