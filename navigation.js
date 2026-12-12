@@ -2,12 +2,12 @@
 const mainPane = document.querySelector("main");
 const routes = {
   projects: { items: works, start: 1 },
-  notes: { items: works, start: 0 },
+  blogs: { items: posts, start: 0 },
   library: { items: books, start: 0 },
 };
 let locationState;
 function resolveRoute(hash) {
-  const [name, slug, view] = hash.slice(1).split("/");
+  const [name, slug, view] = migrateBlogPath(hash).slice(1).split("/");
   const group = Object.hasOwn(routes, name) ? routes[name] : null;
   const page = group ? name : name === "about" ? "about" : "home";
   let index = group?.items.findIndex((row) => row.id === slug) ?? -1;
@@ -38,6 +38,7 @@ function navigate(hash) {
   const target = resolveRoute(hash);
   if (target.url === locationState.url) {
     panes.forEach((p) => (p.scrollTop = 0));
+    if (!target.group) scrollToPanel(target.page);
     return;
   }
   history.replaceState(
@@ -48,6 +49,33 @@ function navigate(hash) {
   history.pushState(null, "", target.url);
   renderRoute();
 }
+function setActive(page) {
+  document.body.dataset.page = page;
+  document.title = page === "home" ? "Aphelion" : "About · Aphelion";
+  document.querySelectorAll("nav a").forEach((a) => {
+    if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+function scrollToPanel(page) {
+  window.scrollTo({
+    top: page === "about" ? el("about").offsetTop : 0,
+    behavior: "instant",
+  });
+}
+// Scrolling through the landing page should not add a history item per scroll.
+addEventListener(
+  "scroll",
+  () => {
+    if (!locationState || locationState.group) return;
+    const page = window.scrollY >= innerHeight * 0.5 ? "about" : "home";
+    if (page === locationState.page) return;
+    locationState = resolveRoute("#" + page);
+    setActive(page);
+    history.replaceState(history.state, "", locationState.url);
+  },
+  { passive: true },
+);
 function renderRoute() {
   const old = locationState;
   const next = resolveRoute(location.hash);
@@ -55,19 +83,20 @@ function renderRoute() {
   if (location.hash && location.hash !== url)
     history.replaceState(history.state, "", url);
   locationState = next;
+  const landing = !next.group;
   const changed = old?.page !== page;
-  document.body.dataset.page = page;
+  document.body.toggleAttribute("data-landing", landing);
   document
-    .querySelectorAll("section")
-    .forEach((section) => (section.hidden = section.id !== page));
-  document.querySelectorAll("nav a").forEach((a) => {
-    if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  document.querySelector("aside").hidden = page !== "home";
-  document.title = page === "home" ? "Aphelion" : "About · Aphelion";
+    .querySelectorAll("main section")
+    .forEach(
+      (section) => (section.hidden = section.id !== (landing ? "home" : page)),
+    );
+  el("about").hidden = !landing;
+  document.querySelector("aside").hidden = !landing;
+  setActive(page);
+  scrollToPanel(page);
   if (page === "library") showBook(item, detail);
-  if (page === "projects" || page === "notes") showJournal(page, item);
+  if (page === "projects" || page === "blogs") showJournal(page, item);
   refreshTools();
   alignSelection();
   panes.forEach(
@@ -79,16 +108,16 @@ function renderRoute() {
       old.detail !== detail ||
       !document.activeElement.getClientRects().length)
   )
-    mainPane.focus({ preventScroll: true });
+    (page === "about" ? el("about") : mainPane).focus({ preventScroll: true });
   const n =
     page === "library"
       ? 3
-      : page === "notes"
+      : page === "blogs"
         ? 2
         : page === "projects"
-          ? index
+          ? works[index].scene
           : 0;
-  if (changed || n !== mode) {
+  if (!old || (changed && (!landing || old.group)) || n !== mode) {
     mode = n;
     scene();
   }
@@ -125,7 +154,7 @@ function step(delta) {
 }
 function availablePane(target) {
   const inner =
-    target.closest(".essay,.record,.projectInfo,.projectList,.noteList") ||
+    target.closest(".essay,.record,.projectInfo,.projectList,.blogList") ||
     (locationState.detail ? document.querySelector(".record") : null);
   if (
     inner &&
@@ -156,7 +185,6 @@ addEventListener(
   (e) => {
     const { group, detail } = locationState;
     if (
-      !group ||
       el("finder").open ||
       e.ctrlKey ||
       e.metaKey ||
@@ -169,6 +197,32 @@ addEventListener(
       (horizontal ? e.deltaX : e.deltaY) *
       (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 640 : 1);
     if (!delta) return;
+    if (!group) {
+      const boundary = el("about").offsetTop;
+      if (
+        horizontal ||
+        (delta > 0
+          ? scrollY >= boundary - 1
+          : scrollY > boundary + 1 || scrollY <= 0)
+      )
+        return;
+      e.preventDefault();
+      if (e.timeStamp - wheelTime > 155 || Math.sign(delta) !== wheelDir)
+        sum = 0;
+      wheelTime = e.timeStamp;
+      wheelDir = Math.sign(delta);
+      sum += delta;
+      if (Math.abs(sum) >= 24) {
+        window.scrollTo({
+          top: delta > 0 ? boundary : 0,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+        sum = 0;
+      }
+      return;
+    }
     if (detail) {
       const pane = availablePane(e.target);
       if (pane && !horizontal) {
@@ -246,7 +300,7 @@ addEventListener(
     if (
       e.touches.length !== 1 ||
       el("finder").open ||
-      !["projects", "notes"].includes(locationState.page) ||
+      !["projects", "blogs"].includes(locationState.page) ||
       e.target.closest("a,button,#works,#entries,header,footer")
     )
       return;

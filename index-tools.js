@@ -7,12 +7,12 @@ const corpus = [
     body: w.intro,
     path: "#projects/" + w.id,
   })),
-  ...works.map((w) => ({
-    group: "Notes",
-    title: w.note,
+  ...posts.map((w) => ({
+    group: "Blogs",
+    title: w.title,
     label: w.topic,
     body: w.paragraphs.join(" "),
-    path: "#notes/" + w.id,
+    path: "#blogs/" + w.id,
   })),
   ...books.map((b) => ({
     group: "Library",
@@ -31,7 +31,11 @@ let filter = "All",
   noticeTimer;
 try {
   const rows = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  saved = new Set(rows.filter((path) => corpus.some((c) => path === c.path)));
+  saved = new Set(
+    rows
+      .map(migrateBlogPath)
+      .filter((path) => corpus.some((c) => path === c.path)),
+  );
 } catch {}
 function message(text) {
   clearTimeout(noticeTimer);
@@ -116,7 +120,7 @@ const normalizeText = (s) =>
     .replace(/ł/g, "l")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
-for (const name of ["All", "Projects", "Notes", "Library", "Saved"]) {
+for (const name of ["All", "Projects", "Blogs", "Library", "Saved"]) {
   const b = document.createElement("button");
   b.textContent = name;
   b.onclick = () => {
@@ -163,7 +167,7 @@ function renderMatches() {
     const empty = document.createElement("p");
     empty.textContent =
       filter === "Saved" && !saved.size
-        ? "Use the bookmark icon to keep projects, notes and books here."
+        ? "Use the bookmark icon to keep projects, posts and books here."
         : "No matches. Try another title or select All.";
     matches.append(empty);
   }

@@ -10,7 +10,7 @@ errors = []
 def ready(page, path):
     page.wait_for_function("hash => location.hash === '#' + hash", arg=path)
     expect(page.locator("nav [aria-current]")).to_have_attribute("href", "#" + path.split("/")[0])
-    expect(page.locator("section:visible")).to_have_count(1)
+    expect(page.locator("main section:visible")).to_have_count(1)
     assert not errors, errors
 
 
@@ -25,20 +25,20 @@ def collections(page):
     ready(page, "projects/galaxy")
     wheel(page, "#works", 120, "projects/tide")
     wheel(page, "#works", -120, "projects/galaxy")
-    page.click("#related")
-    ready(page, "notes/galaxy")
-    wheel(page, "#entries", 120, "notes/tide")
-    wheel(page, "#entries", -120, "notes/galaxy")
+    page.click('nav a[href="#blogs"]')
+    ready(page, "blogs/the-space-between")
+    wheel(page, "#entries", 120, "blogs/how-a-spiral-holds")
+    wheel(page, "#entries", -120, "blogs/the-space-between")
     page.keyboard.press("ArrowLeft")
-    ready(page, "notes/contact")
+    ready(page, "blogs/light-in-transit")
     page.keyboard.press("ArrowLeft")
-    ready(page, "notes/tide")
-    page.click("#study")
-    ready(page, "projects/tide")
+    ready(page, "blogs/drawing-a-tide")
+    page.click('nav a[href="#projects"]')
+    ready(page, "projects/galaxy")
     page.go_back()
-    ready(page, "notes/tide")
+    ready(page, "blogs/drawing-a-tide")
     page.go_forward()
-    ready(page, "projects/tide")
+    ready(page, "projects/galaxy")
     page.click('nav a[href="#library"]')
     ready(page, "library/dune")
     wheel(page, "#cover", -120, "library/left-hand")
@@ -83,11 +83,11 @@ def search_and_save(page):
     page.keyboard.press("Escape")
     ready(page, "library/solaris/detail")
     page.keyboard.press("/")
-    page.click('#filters button:text-is("Notes")')
+    page.click('#filters button:text-is("Blogs")')
     page.fill("#query", "wave")
     page.keyboard.press("Enter")
-    ready(page, "notes/tide")
-    page.click('#notes button[aria-label="Copy link"]')
+    ready(page, "blogs/drawing-a-tide")
+    page.click('#blogs button[aria-label="Copy link"]')
     expect(page.locator("#notice")).to_have_text("Link copied")
     assert page.evaluate("navigator.clipboard.readText()") == page.url
 
@@ -95,19 +95,19 @@ def search_and_save(page):
 def reading(page):
     page.set_viewport_size({"width": 390, "height": 710})
     page.goto(URL + "#notes/galaxy")
-    ready(page, "notes/galaxy")
+    ready(page, "blogs/how-a-spiral-holds")
     page.mouse.move(205, 425)
     page.mouse.wheel(0, 1000)
     page.wait_for_function("document.querySelector('main').scrollTop>0")
-    ready(page, "notes/galaxy")
+    ready(page, "blogs/how-a-spiral-holds")
     page.wait_for_timeout(220)  # New wheel gesture after reaching the bottom.
     page.mouse.wheel(0, 120)
-    ready(page, "notes/tide")
+    ready(page, "blogs/drawing-a-tide")
     page.go_back()
-    ready(page, "notes/galaxy")
+    ready(page, "blogs/how-a-spiral-holds")
     page.wait_for_function("document.querySelector('main').scrollTop>0")
     page.goto(URL + "#notes/bad-slug")
-    ready(page, "notes/contact")
+    ready(page, "blogs/the-space-between")
     page.goto(URL + "#library/bad-slug/detail")
     ready(page, "library/dune")
     page.goto(URL + "#bad-route")
@@ -136,11 +136,13 @@ def momentum(page):
     page.keyboard.press("Escape")
     page.click("#projectPager a:last-child")
     ready(page,"projects/galaxy")
-    page.click("#related")
-    page.click("#nextNote")
-    ready(page,"notes/tide")
-    page.click("#notePager a:first-child")
-    ready(page,"notes/galaxy")
+    page.click('nav a[href="#blogs"]')
+    page.click("#nextPost")
+    ready(page,"blogs/how-a-spiral-holds")
+    page.click("#nextPost")
+    ready(page,"blogs/drawing-a-tide")
+    page.click("#blogPager a:first-child")
+    ready(page,"blogs/how-a-spiral-holds")
 
 
 def touch(page):
@@ -157,12 +159,22 @@ def touch(page):
                 "touchPoints":[{"x":242-i*12,"y":y}],
             })
         c.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    mobile.goto(URL+"#home")
+    ready(mobile,"home")
+    assert mobile.evaluate("scrollY") == 0
+    for i in range(15):
+        c.send("Input.dispatchTouchEvent",{
+            "type":"touchStart" if i==0 else "touchMove",
+            "touchPoints":[{"x":170,"y":690-41*i}],
+        })
+    c.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    ready(mobile,"about")
     mobile.goto(URL+"#projects/galaxy")
     swipe(288)
     ready(mobile,"projects/tide")
-    mobile.tap("#related")
+    mobile.tap('nav a[href="#blogs"]')
     swipe(410)
-    ready(mobile,"notes/contact")
+    ready(mobile,"blogs/how-a-spiral-holds")
     mobile.tap('nav a[href="#library"]')
     ready(mobile,"library/dune")
     cover=mobile.locator("#cover").bounding_box()
@@ -180,10 +192,17 @@ def links(page):
     for slug in ["contact","galaxy","tide"]:
         page.click(f'#works a[href="#projects/{slug}"]')
         ready(page,"projects/"+slug)
-        page.click("#related")
-        ready(page,"notes/"+slug)
-        page.click("#study")
-        ready(page,"projects/"+slug)
+        expect(page.locator('#projects a[href^="#blogs"]')).to_have_count(0)
+        page.click("#nextProject")
+        assert "#projects/" in page.url
+    page.click('nav a[href="#blogs"]')
+    for slug in ["the-space-between","how-a-spiral-holds","drawing-a-tide","light-in-transit"]:
+        page.click(f'#entries a[href="#blogs/{slug}"]')
+        ready(page,"blogs/"+slug)
+        expect(page.locator('#blogs a[href^="#projects"]')).to_have_count(0)
+        page.click("#nextPost")
+        page.click("#previousPost")
+        ready(page,"blogs/"+slug)
     page.click('nav a[href="#library"]')
     for slug in ["dune","solaris","foundation","three-body","left-hand"]:
         page.click(f'#shelf a[href="#library/{slug}"]')
@@ -191,6 +210,32 @@ def links(page):
         ready(page,"library/"+slug+"/detail")
         page.click("#backShelf")
         ready(page,"library/"+slug)
+
+
+def landing(page):
+    page.goto(URL)
+    page.mouse.move(610,360)
+    page.mouse.wheel(0,100)
+    ready(page,"about")
+    for target in ["projects/galaxy","blogs/the-space-between","library/dune"]:
+        page.click('.destinations a[href="#'+target.split('/')[0]+'"]')
+        ready(page,target)
+        page.go_back()
+        ready(page,"about")
+        page.wait_for_function("scrollY >= innerHeight - 1")
+    page.mouse.wheel(0,-100)
+    ready(page,"home")
+    page.click(".down")
+    page.reload()
+    ready(page,"about")
+    page.click(".up")
+    ready(page,"home")
+    page.evaluate("""localStorage.setItem('aphelion-saved-v1',JSON.stringify(['#notes/tide']))""")
+    page.reload()
+    page.click("#find")
+    page.click('#filters button:text-is("Saved")')
+    page.click("#matches a")
+    ready(page,"blogs/drawing-a-tide")
 
 
 with sync_playwright() as pw:
@@ -203,7 +248,7 @@ with sync_playwright() as pw:
     page = context.new_page()
     page.set_default_timeout(6000)
     page.on("pageerror", lambda error: errors.append(str(error)))
-    for test in [collections, search_and_save, reading, momentum, touch, links]:
+    for test in [collections, search_and_save, reading, momentum, touch, links, landing]:
         test(page)
         print(test.__name__, "passed", flush=True)
     browser.close()

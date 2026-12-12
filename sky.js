@@ -27,7 +27,7 @@ function scene() {
   const enhanced =
     !classic &&
     !mode &&
-    ["home", "projects"].includes(document.body.dataset.page);
+    ["home", "about", "projects"].includes(document.body.dataset.page);
   if (enhanced) {
     current ??= createCurrent();
     current.reset();
@@ -382,6 +382,7 @@ function tick(now) {
   if (
     !paused &&
     !finder.open &&
+    window.scrollY < innerHeight &&
     now - last >= (document.body.classList.contains("enhanced") ? 15 : 30)
   ) {
     time += Math.min(0.07, (now - last) / 1000);
