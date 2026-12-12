@@ -4,6 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#141311" />
   <title>Aphelion</title>
+  <link rel="icon" href="orbit.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
   <body>
     <canvas id="sky" aria-hidden="true"></canvas
@@ -15,8 +16,28 @@
       <div class="rule"><i>✦</i></div>
       <nav>
         <a href="#home">Home</a><a href="#projects">Projects</a
-        ><a href="#notes">Notes</a><a href="#about">About</a>
+        ><a href="#blogs">Blogs</a><a href="#library">Library</a
+        ><a href="#about">About</a>
       </nav>
+      <button
+        id="find"
+        aria-label="Search site"
+        aria-haspopup="dialog"
+        title="Search  ·  Ctrl / ⌘ K"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="m16 16 6 6" />
+        </svg>
+      </button>
       <a
         class="external"
         href="https://github.com/Aphlion-Fan"
@@ -36,53 +57,131 @@
     </header>
     <div class="cross">+</div>
     <div class="cross second">+</div>
-    <main>
+    <main tabindex="-1">
       <section id="home">
         <small>01</small>
         <h1><img src="aphelion.svg" alt="Aphelion" /></h1>
         <p>We discover the entry to other planes.</p>
       </section>
       <section id="projects" hidden>
-        <small>02</small>
-        <h1>Projects</h1>
-        <button data-mode="0">First Contact <em>01</em></button>
-        <button data-mode="1">Spiral Galaxy <em>02</em></button>
-        <button data-mode="2">Tidal Field <em>03</em></button>
+        <div class="projectList">
+          <h1>Projects</h1>
+
+          <div id="works"></div>
+          <div class="sequence" id="projectPager"></div>
+        </div>
+        <article class="projectInfo" aria-live="polite">
+          <div class="meta">
+            <a class="action returnLink">← Projects</a>
+            <div class="tools"></div>
+          </div>
+          <h2 id="workName"></h2>
+          <p id="description"></p>
+          <a id="openProject" class="action openItem">View project →</a>
+          <div class="gesture">
+            <span aria-hidden="true">✧</span><span id="tryIt"></span>
+          </div>
+          <a id="nextProject" class="action">Next project →</a>
+        </article>
       </section>
-      <section id="notes" hidden>
-        <small>03</small>
-        <h1>Notes</h1>
-        <details>
-          <summary>The space between</summary>
-          <p>
-            I left a sliver of light between the fingertips. When the stars pass
-            through it, the two hands seem to move closer.
-          </p>
-        </details>
-        <details>
-          <summary>Drawing a tide</summary>
-          <p>
-            Each row of dots follows the same wave a moment later. The delay
-            gives the surface depth. Try moving the cursor along the crest.
-          </p>
-        </details>
+      <section id="blogs" hidden>
+        <div class="blogList">
+          <h1>Blogs</h1>
+
+          <div id="entries"></div>
+          <div class="sequence" id="blogPager"></div>
+        </div>
+        <article class="essay" tabindex="0" aria-live="polite">
+          <div class="meta">
+            <a class="action returnLink">← Blogs</a>
+            <div class="tools"></div>
+          </div>
+          <h2 id="headline"></h2>
+          <svg id="diagram" viewBox="0 0 620 122" aria-hidden="true"></svg>
+          <div id="copy"></div>
+          <a id="openPost" class="action openItem">Read article →</a>
+          <div class="articleLinks">
+            <a id="previousPost" class="action">← Previous post</a
+            ><a id="nextPost" class="action">Next post →</a>
+          </div>
+        </article>
       </section>
-      <section id="about" hidden>
-        <small>04</small>
-        <h1>About</h1>
-        <p>
-          I'm Aphlion. Aphelion is my sketchbook for experiments with code,
-          light and motion.
-        </p>
-        <a href="https://github.com/Aphlion-Fan" target="_blank" rel="noopener"
-          >GitHub ↗</a
-        >
+      <section id="library" hidden>
+        <div class="catalog">
+          <small>04</small>
+          <h1>Library</h1>
+          <div class="caption" id="shelfLabel">
+            Science fiction · Sample shelf
+          </div>
+          <div id="shelf"></div>
+        </div>
+        <a id="backShelf" class="action" hidden>← Library</a>
+        <div class="exhibit">
+          <a class="volume" id="jacket" draggable="false">
+            <canvas
+              width="640"
+              height="940"
+              id="cover"
+              aria-hidden="true"
+            ></canvas>
+          </a>
+        </div>
+        <div class="record">
+          <div aria-live="polite">
+            <div class="meta">
+              <div id="folio" class="caption"></div>
+              <div class="tools"></div>
+            </div>
+            <h2 id="bookTitle"></h2>
+            <div id="credit"></div>
+            <p id="abstract"></p>
+          </div>
+          <a id="openBook" class="action">Book details ↗</a>
+          <div id="reading" hidden>
+            <div id="themes"></div>
+            <div class="caption">Reading lens</div>
+            <p id="lens"></p>
+            <blockquote id="question"></blockquote>
+          </div>
+          <div class="browse">
+            <a id="prev" aria-label="Previous book">←</a
+            ><span id="counter"></span><a id="next" aria-label="Next book">→</a>
+          </div>
+        </div>
       </section>
     </main>
+    <a class="down" href="#about">About me <span>↓</span></a>
+    <section id="about" tabindex="-1" aria-labelledby="bio" hidden>
+      <div class="profile">
+        <div class="identity">
+          <h2 id="bio">Aphlion</h2>
+          <p>
+            I explore light and motion through code. Here I share my
+            experiments, essays and science fiction shelf.
+          </p>
+          <a
+            class="action"
+            href="https://github.com/Aphlion-Fan"
+            target="_blank"
+            rel="noopener"
+            >GitHub　↗</a
+          >
+        </div>
+        <div class="destinations" aria-label="Explore Aphelion">
+          <a href="#projects"
+            ><span>Projects</span><i aria-hidden="true"></i
+          ></a>
+          <a href="#blogs"><span>Blogs</span><i aria-hidden="true"></i></a>
+          <a href="#library"><span>Library</span><i aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <a class="up" href="#home">↑　Back to top</a>
+    </section>
     <aside>
       <a href="#projects">02 <span>Projects</span></a
-      ><a href="#notes">03 <span>Notes</span></a
-      ><a href="#about">04 <span>About</span></a>
+      ><a href="#blogs">03 <span>Blogs</span></a
+      ><a href="#library">04 <span>Library</span></a
+      ><a href="#about">05 <span>About</span></a>
     </aside>
     <svg
       class="instrument"
@@ -102,9 +201,14 @@
       </g>
     </svg>
     <footer>
-      <span>λ 134.4106° E　　φ 34.7508° N</span>
+      <span><time id="clock"></time></span>
       <div class="scale"></div>
-      <div class="phases"><b></b><b></b><b></b><b></b><b></b></div>
+      <canvas
+        class="phases"
+        width="720"
+        height="100"
+        aria-label="Lunar phases"
+      ></canvas>
       <div class="scale"></div>
       <button
         id="motion"
@@ -112,6 +216,33 @@
         title="Pause particles"
       ></button>
     </footer>
+    <dialog id="finder" aria-labelledby="findTitle">
+      <div class="findHead">
+        <h2 id="findTitle">Site index</h2>
+        <button type="button" id="closeFind" aria-label="Close search">
+          ×
+        </button>
+      </div>
+      <input
+        type="search"
+        autocomplete="off"
+        id="query"
+        aria-label="Search titles, authors and topics"
+        placeholder="Search titles, authors and topics…"
+        autofocus
+      />
+      <div id="filters" role="group" aria-label="Filter results"></div>
+      <div id="matchCount" role="status"></div>
+      <div id="matches"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script src="library.js"></script>
+    <script src="current.js"></script>
+    <script src="projects.js"></script>
+    <script src="blogs.js"></script>
+    <script src="journal.js"></script>
+    <script src="index-tools.js"></script>
+    <script src="navigation.js"></script>
     <script src="sky.js"></script>
   </body>
 </html>
