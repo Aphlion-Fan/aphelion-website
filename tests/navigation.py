@@ -86,7 +86,7 @@ def search_and_save(page):
     page.click('#filters button:text-is("Blogs")')
     page.fill("#query", "wave")
     page.keyboard.press("Enter")
-    ready(page, "blogs/drawing-a-tide")
+    ready(page, "blogs/drawing-a-tide/detail")
     page.click('#blogs button[aria-label="Copy link"]')
     expect(page.locator("#notice")).to_have_text("Link copied")
     assert page.evaluate("navigator.clipboard.readText()") == page.url
@@ -96,15 +96,18 @@ def reading(page):
     page.set_viewport_size({"width": 390, "height": 710})
     page.goto(URL + "#notes/galaxy")
     ready(page, "blogs/how-a-spiral-holds")
+    page.click("#openPost")
+    ready(page, "blogs/how-a-spiral-holds/detail")
     page.mouse.move(205, 425)
     page.mouse.wheel(0, 1000)
     page.wait_for_function("document.querySelector('main').scrollTop>0")
-    ready(page, "blogs/how-a-spiral-holds")
-    page.wait_for_timeout(220)  # New wheel gesture after reaching the bottom.
+    page.wait_for_timeout(220)
     page.mouse.wheel(0, 120)
-    ready(page, "blogs/drawing-a-tide")
+    ready(page, "blogs/how-a-spiral-holds/detail")
+    page.click("#nextPost")
+    ready(page, "blogs/drawing-a-tide/detail")
     page.go_back()
-    ready(page, "blogs/how-a-spiral-holds")
+    ready(page, "blogs/how-a-spiral-holds/detail")
     page.wait_for_function("document.querySelector('main').scrollTop>0")
     page.goto(URL + "#notes/bad-slug")
     ready(page, "blogs/the-space-between")
@@ -137,9 +140,12 @@ def momentum(page):
     page.click("#projectPager a:last-child")
     ready(page,"projects/galaxy")
     page.click('nav a[href="#blogs"]')
+    page.click("#openPost")
     page.click("#nextPost")
-    ready(page,"blogs/how-a-spiral-holds")
+    ready(page,"blogs/how-a-spiral-holds/detail")
     page.click("#nextPost")
+    ready(page,"blogs/drawing-a-tide/detail")
+    page.keyboard.press("Escape")
     ready(page,"blogs/drawing-a-tide")
     page.click("#blogPager a:first-child")
     ready(page,"blogs/how-a-spiral-holds")
@@ -189,20 +195,26 @@ def touch(page):
 
 def links(page):
     page.goto(URL+"#projects")
-    for slug in ["contact","galaxy","tide"]:
-        page.click(f'#works a[href="#projects/{slug}"]')
-        ready(page,"projects/"+slug)
-        expect(page.locator('#projects a[href^="#blogs"]')).to_have_count(0)
-        page.click("#nextProject")
-        assert "#projects/" in page.url
-    page.click('nav a[href="#blogs"]')
-    for slug in ["the-space-between","how-a-spiral-holds","drawing-a-tide","light-in-transit"]:
-        page.click(f'#entries a[href="#blogs/{slug}"]')
-        ready(page,"blogs/"+slug)
-        expect(page.locator('#blogs a[href^="#projects"]')).to_have_count(0)
-        page.click("#nextPost")
-        page.click("#previousPost")
-        ready(page,"blogs/"+slug)
+    for group,menu,slugs in [
+        ("projects","works",["contact","galaxy","tide"]),
+        ("blogs","entries",["the-space-between","how-a-spiral-holds","drawing-a-tide","light-in-transit"])
+    ]:
+        page.click(f'nav a[href="#{group}"]')
+        for slug in slugs:
+            path=group+"/"+slug
+            page.click(f'#{menu} a[href="#{path}/detail"]')
+            ready(page,path+"/detail")
+            expect(page.locator("#"+menu)).to_be_hidden()
+            page.click("#nextProject" if group=="projects" else "#nextPost")
+            page.keyboard.press("ArrowLeft")
+            ready(page,path+"/detail")
+            page.click(f"#{group} .returnLink")
+            ready(page,path)
+            page.click(f"#{group} .openItem")
+            page.reload()
+            ready(page,path+"/detail")
+            page.keyboard.press("Escape")
+            ready(page,path)
     page.click('nav a[href="#library"]')
     for slug in ["dune","solaris","foundation","three-body","left-hand"]:
         page.click(f'#shelf a[href="#library/{slug}"]')
@@ -235,7 +247,7 @@ def landing(page):
     page.click("#find")
     page.click('#filters button:text-is("Saved")')
     page.click("#matches a")
-    ready(page,"blogs/drawing-a-tide")
+    ready(page,"blogs/drawing-a-tide/detail")
 
 
 with sync_playwright() as pw:

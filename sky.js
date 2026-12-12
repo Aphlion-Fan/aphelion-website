@@ -52,6 +52,17 @@ function scene() {
     y = h * 0.34;
     s = Math.min(s, h / 1480);
   }
+  if (
+    document.body.dataset.page === "projects" &&
+    el("projects").classList.contains("detail")
+  ) {
+    if (portrait) {
+      y = h * 0.276;
+    } else {
+      x = w * (w <= 860 ? 0.275 : 0.365);
+      s *= w <= 860 ? 0.95 : 1.14;
+    }
+  }
   for (const ctx of [c, d]) {
     const scale =
       enhanced && ctx === d

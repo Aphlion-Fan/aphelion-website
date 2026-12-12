@@ -65,19 +65,19 @@
       </section>
       <section id="projects" hidden>
         <div class="projectList">
-          <small>02</small>
           <h1>Projects</h1>
-          <div class="caption">Interactive studies</div>
+
           <div id="works"></div>
           <div class="sequence" id="projectPager"></div>
         </div>
         <article class="projectInfo" aria-live="polite">
           <div class="meta">
-            <div class="caption" id="medium"></div>
+            <a class="action returnLink">← Projects</a>
             <div class="tools"></div>
           </div>
           <h2 id="workName"></h2>
           <p id="description"></p>
+          <a id="openProject" class="action openItem">View project →</a>
           <div class="gesture">
             <span aria-hidden="true">✧</span><span id="tryIt"></span>
           </div>
@@ -86,20 +86,20 @@
       </section>
       <section id="blogs" hidden>
         <div class="blogList">
-          <small>03</small>
           <h1>Blogs</h1>
-          <div class="caption">Essays & observations</div>
+
           <div id="entries"></div>
           <div class="sequence" id="blogPager"></div>
         </div>
         <article class="essay" tabindex="0" aria-live="polite">
           <div class="meta">
-            <div class="caption" id="topic"></div>
+            <a class="action returnLink">← Blogs</a>
             <div class="tools"></div>
           </div>
           <h2 id="headline"></h2>
           <svg id="diagram" viewBox="0 0 620 122" aria-hidden="true"></svg>
           <div id="copy"></div>
+          <a id="openPost" class="action openItem">Read article →</a>
           <div class="articleLinks">
             <a id="previousPost" class="action">← Previous post</a
             ><a id="nextPost" class="action">Next post →</a>
@@ -154,12 +154,10 @@
     <section id="about" tabindex="-1" aria-labelledby="bio" hidden>
       <div class="profile">
         <div class="identity">
-          <div class="caption">05　/　About</div>
-          <h2 id="bio">I'm Aphlion<span>.</span></h2>
+          <h2 id="bio">Aphlion</h2>
           <p>
-            Aphelion is my sketchbook for experiments with code, light and
-            motion. I also write about visual ideas and keep a shelf of science
-            fiction here.
+            I explore light and motion through code. Here I share my
+            experiments, essays and science fiction shelf.
           </p>
           <a
             class="action"
@@ -171,14 +169,10 @@
         </div>
         <div class="destinations" aria-label="Explore Aphelion">
           <a href="#projects"
-            ><em>02</em><span>Projects</span><i aria-hidden="true"></i
+            ><span>Projects</span><i aria-hidden="true"></i
           ></a>
-          <a href="#blogs"
-            ><em>03</em><span>Blogs</span><i aria-hidden="true"></i
-          ></a>
-          <a href="#library"
-            ><em>04</em><span>Library</span><i aria-hidden="true"></i
-          ></a>
+          <a href="#blogs"><span>Blogs</span><i aria-hidden="true"></i></a>
+          <a href="#library"><span>Library</span><i aria-hidden="true"></i></a>
         </div>
       </div>
       <a class="up" href="#home">↑　Back to top</a>

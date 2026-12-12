@@ -13,7 +13,7 @@ function resolveRoute(hash) {
   let index = group?.items.findIndex((row) => row.id === slug) ?? -1;
   if (group && index < 0) index = group.start;
   const item = group?.items[index]?.id;
-  const detail = page === "library" && slug === item && view === "detail";
+  const detail = !!group && slug === item && view === "detail";
   const url = "#" + page + (item ? "/" + item : "") + (detail ? "/detail" : "");
   return { page, group, index, item, detail, url };
 }
@@ -96,7 +96,7 @@ function renderRoute() {
   setActive(page);
   scrollToPanel(page);
   if (page === "library") showBook(item, detail);
-  if (page === "projects" || page === "blogs") showJournal(page, item);
+  if (page === "projects" || page === "blogs") showJournal(page, item, detail);
   refreshTools();
   alignSelection();
   panes.forEach(
@@ -117,7 +117,12 @@ function renderRoute() {
         : page === "projects"
           ? works[index].scene
           : 0;
-  if (!old || (changed && (!landing || old.group)) || n !== mode) {
+  if (
+    !old ||
+    (changed && (!landing || old.group)) ||
+    n !== mode ||
+    (page === "projects" && old.detail !== detail)
+  ) {
     mode = n;
     scene();
   }
@@ -155,7 +160,11 @@ function step(delta) {
 function availablePane(target) {
   const inner =
     target.closest(".essay,.record,.projectInfo,.projectList,.blogList") ||
-    (locationState.detail ? document.querySelector(".record") : null);
+    (locationState.detail
+      ? document.querySelector(
+          "main section:not([hidden]) :is(article,.record)",
+        )
+      : null);
   if (
     inner &&
     inner.scrollHeight > inner.clientHeight + 2 &&
@@ -273,7 +282,7 @@ addEventListener("keydown", (e) => {
   )
     return;
   if (e.key === "Escape" && locationState.detail) {
-    navigate(link(bookIndex));
+    navigate(locationState.url.replace(/\/detail$/, ""));
     return;
   }
   if (!locationState.group) return;

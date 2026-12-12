@@ -13,6 +13,7 @@ const posts = [
   {
     id: "the-space-between",
     illustration: 0,
+    excerpt: "How a sliver of empty space holds two hands in tension.",
     title: "The space between",
     topic: "Composition",
     paragraphs: [
@@ -24,6 +25,8 @@ const posts = [
   {
     id: "how-a-spiral-holds",
     illustration: 1,
+    excerpt:
+      "A little rotation turns four straight lines of dots into a galaxy.",
     title: "How a spiral holds",
     topic: "Particle systems",
     paragraphs: [
@@ -35,6 +38,7 @@ const posts = [
   {
     id: "drawing-a-tide",
     illustration: 2,
+    excerpt: "A small delay between rows of dots makes a wave travel.",
     title: "Drawing a tide",
     topic: "Motion studies",
     paragraphs: [
@@ -48,6 +52,7 @@ const posts = [
     title: "Light in transit",
     topic: "Night sky",
     illustration: 3,
+    excerpt: "The light in a single patch of sky can span centuries.",
     paragraphs: [
       "The sky has no single present. Moonlight reaches us in a little over a second. Sunlight takes about eight minutes. Light from the nearest star beyond the Sun has been on the road for more than four years.",
       "Hold two fingers up to frame a patch of sky. Inside that small rectangle, a satellite can cross a constellation in seconds. One point of light is almost live. Its neighbors are messages from different centuries.",

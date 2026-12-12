@@ -44,7 +44,7 @@ function message(text) {
 }
 function currentPath() {
   return (
-    locationState.url +
+    locationState.url.replace(/^#(blogs|projects)\/(.+)\/detail$/, "#$1/$2") +
     (locationState.page === "library" && !locationState.detail ? "/detail" : "")
   );
 }
@@ -158,7 +158,7 @@ function renderMatches() {
     tag.textContent = row.group;
     label.textContent = row.label;
     info.append(row.title, label);
-    a.href = row.path;
+    a.href = row.path.endsWith("/detail") ? row.path : row.path + "/detail";
     a.append(tag, info);
     line.append(a, saveButton(row.path));
     matches.append(line);

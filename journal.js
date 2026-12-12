@@ -1,13 +1,18 @@
-function showJournal(page, slug) {
+function showJournal(page, slug, detail) {
   const isBlog = page === "blogs";
   const items = isBlog ? posts : works;
   const i = items.findIndex((row) => row.id === slug);
   const w = items[i];
   const list = el(isBlog ? "entries" : "works");
+  const section = el(page);
+  section.classList.toggle("detail", detail);
+  const base = "#" + page + "/" + slug;
+  section.querySelector(".returnLink").href = base;
+  section.querySelector(".openItem").href = base + "/detail";
   if (!list.children.length)
     items.forEach((work, n) => {
       const a = document.createElement("a");
-      a.href = "#" + page + "/" + work.id;
+      a.href = "#" + page + "/" + work.id + "/detail";
       a.innerHTML =
         "<em>" +
         pad(n + 1) +
@@ -15,7 +20,7 @@ function showJournal(page, slug) {
         (isBlog ? work.title : work.name) +
         "<small>" +
         (isBlog ? work.topic : work.type) +
-        "</small></span><i>↗</i>";
+        "</small></span><i aria-hidden=true>→</i>";
       list.append(a);
     });
   Array.from(list.children).forEach((a, j) =>
@@ -29,23 +34,23 @@ function showJournal(page, slug) {
   pager.innerHTML = `<a href="#${page}/${items[(i + items.length - 1) % items.length].id}" aria-label="Previous ${name}">←</a><span>${pad(i + 1)} / ${pad(items.length)}</span><a href="#${page}/${items[(i + 1) % items.length].id}" aria-label="Next ${name}">→</a>`;
   if (!isBlog) {
     el("workName").textContent = w.name;
-    el("medium").textContent = "Study " + pad(i + 1) + " / Canvas 2D";
-    el("description").textContent = w.intro;
+
+    el("description").textContent = detail ? w.intro : w.preview;
     el("tryIt").textContent = w.gesture;
-    el("nextProject").href = pager.lastElementChild.hash;
+    el("nextProject").href = pager.lastElementChild.hash + "/detail";
     return;
   }
-  el("topic").textContent = "Entry " + pad(i + 1) + " / " + w.topic;
+
   el("headline").textContent = w.title;
   el("copy").replaceChildren(
-    ...w.paragraphs.map((text) => {
+    ...(detail ? w.paragraphs : [w.excerpt]).map((text) => {
       const p = document.createElement("p");
       p.textContent = text;
       return p;
     }),
   );
-  el("previousPost").href = pager.firstElementChild.hash;
-  el("nextPost").href = pager.lastElementChild.hash;
+  el("previousPost").href = pager.firstElementChild.hash + "/detail";
+  el("nextPost").href = pager.lastElementChild.hash + "/detail";
   drawIllustration(w.illustration);
 }
 function drawIllustration(i) {

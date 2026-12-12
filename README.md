@@ -26,7 +26,7 @@ Scroll down from Home to About or open `#about` directly. Each collection has in
 
 ## Navigation and search
 
-- Use the wheel or arrow keys in Projects, Blogs and the Library shelf. Up and down scroll readable text first. At the start or end, make a fresh wheel gesture to change entries. A horizontal swipe across the project or text also moves between entries.
+- Use the wheel or arrow keys in Projects, Blogs and the Library shelf. Click a title or preview action for a focused detail view, such as `#projects/galaxy/detail` or `#blogs/light-in-transit/detail`. Vertical scrolling stays within the detail. Escape returns to the selected preview. A horizontal swipe across the project or text also moves between entries.
 - A book detail keeps vertical scrolling for reading. Use left and right, or the controls at the end, to change books. Escape returns to the shelf.
 - The magnifier, `/` or Ctrl/Command + K opens the site index. Search terms match titles, categories, body text, authors and publication years. Arrow keys move between matches, Enter opens a result and Escape closes the dialog.
 - Bookmark icons store only item paths in this browser's local storage under `aphelion-saved-v1`. If unavailable, the list lasts for the current tab. Find it under Saved in the index.
