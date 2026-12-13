@@ -70,6 +70,20 @@ const movies = [
     lens: "A fine white line picks out every joint of the helmet, then stops at the visor. We can trace the machinery in exquisite detail, yet we can’t see the face behind the glass. For Murph, a message from her father would mean more than a map of the stars.",
     question: "What would you say in a message that might reach your child as an adult?",
   },
+  {
+    id: "oppenheimer",
+    title: "Oppenheimer",
+    director: "Christopher Nolan",
+    year: 2023,
+    text: "In 1954, J. Robert Oppenheimer sits before a security board. As he answers its questions, the film returns to the choices he made at Los Alamos.",
+    panorama: "oppenheimer.webp",
+    poster: "oppenheimer-poster.webp",
+    posterAlt: "A black-and-white portrait of Oppenheimer with half his face visible through the words “Can you hear the music?”",
+    color: "#d3d5d9",
+    themes: "Sound  /  Memory  /  Responsibility",
+    lens: "The word “HEAR” sits level with Oppenheimer’s eye. Read down the left side and his face comes into view one letter at a time. The question mark hangs on its own, long after the music has stopped.",
+    question: "When the applause turns into the sound of stamping feet, whose fear do we hear?",
+  },
 ];
 const el = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
