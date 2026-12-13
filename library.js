@@ -41,6 +41,50 @@ const books = [
     text: "An envoy travels to the frozen world of Gethen. A journey across the ice forces him to reconsider what he knows about loyalty, gender and trust.",
   },
 ];
+const movies = [
+  {
+    id: "odyssey",
+    title: "The Odyssey",
+    director: "Christopher Nolan",
+    year: 2026,
+    text: "The war at Troy is over. Between Odysseus and his home on Ithaca lie ten years at sea.",
+    panorama: "odyssey.webp",
+    poster: "ithaca.webp",
+    posterAlt: "A terracotta portrait of Odysseus framed by a Greek key pattern, with a horse and ship beside him.",
+    color: "#ffa17c",
+    themes: "Homer  /  Memory  /  Homecoming",
+    lens: "The crest of the helmet breaks through the border. The ship barely fits in the corner. Follow the line of his gaze past the horse of Troy and down to that small square of sail. A whole voyage waits at the edge of the portrait.",
+    question: "Which version of Odysseus is Penelope waiting for?",
+  },
+  {
+    id: "interstellar",
+    title: "Interstellar",
+    director: "Christopher Nolan",
+    year: 2014,
+    text: "Cooper leaves his daughter Murph on a failing Earth to search for a new home. On one distant planet, an hour costs them seven years apart.",
+    panorama: "interstellar.webp",
+    poster: "interstellar-poster.webp",
+    posterAlt: "A space helmet outlined in silver above the faint silhouette of the Endurance.",
+    color: "#a8d8e9",
+    themes: "Time dilation  /  Parenthood  /  Distance",
+    lens: "A fine white line picks out every joint of the helmet, then stops at the visor. We can trace the machinery in exquisite detail, yet we can’t see the face behind the glass. For Murph, a message from her father would mean more than a map of the stars.",
+    question: "What would you say in a message that might reach your child as an adult?",
+  },
+  {
+    id: "oppenheimer",
+    title: "Oppenheimer",
+    director: "Christopher Nolan",
+    year: 2023,
+    text: "In 1954, J. Robert Oppenheimer sits before a security board. As he answers its questions, the film returns to the choices he made at Los Alamos.",
+    panorama: "oppenheimer.webp",
+    poster: "oppenheimer-poster.webp",
+    posterAlt: "A black-and-white portrait of Oppenheimer with half his face visible through the words “Can you hear the music?”",
+    color: "#d3d5d9",
+    themes: "Sound  /  Memory  /  Responsibility",
+    lens: "The word “HEAR” sits level with Oppenheimer’s eye. Read down the left side and his face comes into view one letter at a time. The question mark hangs on its own, long after the music has stopped.",
+    question: "When the applause turns into the sound of stamping feet, whose fear do we hear?",
+  },
+];
 const el = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 const link = (i) => "#library/" + books[(i + books.length) % books.length].id;
@@ -52,27 +96,69 @@ books.forEach((book, i) => {
   a.append(number, book.title);
   el("shelf").append(a);
 });
+// Keep the return link to Sci-Fi intact when a movie is refreshed.
+const lastBookKey = "aphelion-last-book";
 let bookIndex = 0;
-function showBook(id, detail = false) {
-  bookIndex = Math.max(
-    0,
-    books.findIndex((book) => book.id === id),
-  );
+try {
+  const lastBook = sessionStorage.getItem(lastBookKey);
+  bookIndex = Math.max(0, books.findIndex((book) => book.id === lastBook));
+} catch {}
+function showLibrary({ group, index, detail, url }) {
+  const film = group.items === movies;
+  const library = el("library");
+  library.classList.toggle("movies", film);
+  library.classList.toggle("detail", detail);
+  el("fictionLink").href = film ? link(bookIndex) : link(index);
+  el("fictionLink").setAttribute("aria-current", film ? "false" : "page");
+  el("moviesLink").setAttribute("aria-current", film ? "page" : "false");
+  el("shelf").hidden = film;
+  library.querySelector(".exhibit").hidden = film;
+  library.querySelector(".browse").hidden = group.items.length < 2;
+  el("prev").href = stepUrl(-1);
+  el("next").href = stepUrl(1);
+  el("prev").setAttribute("aria-label", film ? "Previous film" : "Previous book");
+  el("next").setAttribute("aria-label", film ? "Next film" : "Next book");
+  el("counter").textContent = pad(index + 1) + "  /  " + pad(group.items.length);
+  el("filmFrame").hidden = !film;
+  el("backShelf").hidden = !detail;
+  el("backShelf").textContent = film ? "← Movies" : "← Library";
+  el("backShelf").href = url.replace(/\/detail$/, "");
+  el("reading").hidden = !detail;
+  el("openBook").hidden = detail;
+  el("openBook").href = el("backShelf").hash + "/detail";
+  el("openBook").textContent = film ? "Film details ↗" : "Book details ↗";
+  el("lensLabel").textContent = film ? "Poster notes" : "Reading lens";
+  if (!film) return showBook(index, detail);
+
+  const movie = movies[index];
+  document.title = movie.title + " · Movies · Aphelion";
+  library.style.setProperty("--accent", movie.color);
+  const frame = el("filmFrame");
+  if (detail) frame.removeAttribute("href");
+  else frame.href = el("openBook").href;
+  const art = frame.querySelector("img");
+  art.src = detail ? movie.poster : movie.panorama;
+  art.alt = detail ? movie.posterAlt : "Open " + movie.title;
+  el("folio").textContent = "Film " + pad(index + 1) + "  /  " + movie.year;
+  el("bookTitle").textContent = movie.title;
+  el("credit").textContent = "Directed by " + movie.director;
+  el("abstract").textContent = movie.text;
+  el("themes").textContent = movie.themes;
+  el("lens").textContent = movie.lens;
+  el("question").textContent = movie.question;
+}
+function showBook(index, detail) {
+  bookIndex = index;
   const book = books[bookIndex];
+  try {
+    sessionStorage.setItem(lastBookKey, book.id);
+  } catch {}
   document.title = book.title + " · Library · Aphelion";
   el("library").style.setProperty("--accent", book.color);
   el("bookTitle").textContent = book.title;
   el("credit").textContent = book.author;
   el("folio").textContent = "First edition  /  " + book.year;
   el("abstract").textContent = book.text;
-  if (inDetail() !== detail) document.querySelector("main").scrollTop = 0;
-  document.querySelector(".record").scrollTop = 0;
-  el("library").classList.toggle("detail", detail);
-  el("reading").hidden = !detail;
-  el("backShelf").hidden = !detail;
-  el("openBook").hidden = detail;
-  el("backShelf").href = link(bookIndex);
-  el("openBook").href = link(bookIndex) + "/detail";
   el("jacket").href = detail ? link(bookIndex) : el("openBook").href;
   el("jacket").setAttribute(
     "aria-label",
@@ -86,9 +172,6 @@ function showBook(id, detail = false) {
   el("themes").textContent = tags;
   el("lens").textContent = lens;
   el("question").textContent = question;
-  el("prev").href = destination(-1);
-  el("next").href = destination(1);
-  el("counter").textContent = pad(bookIndex + 1) + "  /  " + pad(books.length);
   Array.from(el("shelf").children).forEach((a, i) =>
     i === bookIndex
       ? a.setAttribute("aria-current", "true")
@@ -282,8 +365,6 @@ const reading = {
   ],
 };
 const inDetail = () => el("library").classList.contains("detail");
-const destination = (delta) =>
-  link(bookIndex + delta) + (inDetail() ? "/detail" : "");
 let touchTap = false;
 let drag = null,
   ignoreClick = false;
@@ -308,7 +389,7 @@ jacket.onpointerup = (e) => {
   const dx = e.clientX - drag.x;
   if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
     ignoreClick = true;
-    navigate(destination(-Math.sign(dx)));
+    step(-Math.sign(dx));
   } else if (
     e.pointerType === "touch" &&
     !ignoreClick &&

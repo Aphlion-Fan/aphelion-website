@@ -110,8 +110,9 @@
         <div class="catalog">
           <small>04</small>
           <h1>Library</h1>
-          <div class="caption" id="shelfLabel">
-            Science fiction · Sample shelf
+          <div id="shelfLabel" role="group" aria-label="Library collections">
+            <a id="fictionLink" href="#library">Sci-Fi</a>
+            <a id="moviesLink" href="#library/movies">Movies</a>
           </div>
           <div id="shelf"></div>
         </div>
@@ -126,6 +127,7 @@
             ></canvas>
           </a>
         </div>
+        <a id="filmFrame" hidden><img alt="" /></a>
         <div class="record">
           <div aria-live="polite">
             <div class="meta">
@@ -139,7 +141,7 @@
           <a id="openBook" class="action">Book details ↗</a>
           <div id="reading" hidden>
             <div id="themes"></div>
-            <div class="caption">Reading lens</div>
+            <div class="caption" id="lensLabel">Reading lens</div>
             <p id="lens"></p>
             <blockquote id="question"></blockquote>
           </div>
@@ -157,7 +159,7 @@
           <h2 id="bio">Aphlion</h2>
           <p>
             I explore light and motion through code. Here I share my
-            experiments, essays and science fiction shelf.
+            experiments, essays, books and films.
           </p>
           <a
             class="action"

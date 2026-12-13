@@ -457,5 +457,5 @@ requestAnimationFrame(tick);
 document.fonts.ready.then(() => {
   jackets.clear();
   alignSelection();
-  if (!el("library").hidden) paintCover(books[bookIndex]);
+  if (!el("library").hidden && el("filmFrame").hidden) paintCover(books[bookIndex]);
 });
