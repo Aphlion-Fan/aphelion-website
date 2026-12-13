@@ -1,6 +1,12 @@
 # Aphelion
 
-[产品需求文档 V1](V1.md)
+[项目交接与 V2 讨论清单](HANDOFF.md) · [初版产品需求](V1.md) · [正式网站](https://aphelion-website-inky.vercel.app/)
+
+## 新对话从这里开始
+
+> 请接续我的个人网站 Aphelion。先读 https://github.com/Aphlion-Fan/aphelion-website/blob/main/HANDOFF.md 和仓库里的 V1.md，核对最新 main 与生产站。用中文沟通，网站界面保持英文，保留现有视觉、焦点原则和渐进式披露。V1 已上线，V2 先讨论图片切换延迟和长期图文管理。请先了解我的使用场景，再比较静态优化、托管 CMS 和自建后端的成本与维护难度。技术栈尚未决定，本轮先讨论，暂不改代码、部署或开通服务。
+
+## Running the site
 
 A static personal portfolio with three interactive Canvas studies. Open `index.html` directly or run `python3 -m http.server 3000` in this folder.
 
@@ -16,7 +22,9 @@ The home scene combines two cached dust disks with projected orbital trails and 
 
 ## Library
 
-Open `#library` to browse the sample science fiction shelf. The data is in the `books` array in `library.js`. Use a stable, unique lowercase slug for each id so links like `#library/dune` keep working. Replace the sample records with your own titles and update `shelfLabel` in `index.html`. The cover art is generated locally. Left and right arrow keys, the title list and the previous/next controls all update browser history.
+Sci-Fi is the default collection. Open `#library/movies` for Movies. The `movies` array in `library.js` defines film order, images and notes. Each film has a 4:3 overview and a portrait detail, such as `#library/movies/oppenheimer/detail`. See [HANDOFF.md](HANDOFF.md) for the image inventory, navigation tests and release steps.
+
+Open `#library` to browse the sample science fiction shelf. The data is in the `books` array in `library.js`. Use a stable, unique lowercase slug for each id so links like `#library/dune` keep working. Keep the `books` and `reading` IDs in sync. The cover art is generated locally. Left and right arrow keys, the title list and the previous/next controls all update browser history.
 
 Projects have direct links at `#projects/contact`, `#projects/galaxy` and `#projects/tide`.
 
