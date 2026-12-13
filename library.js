@@ -51,7 +51,7 @@ const movies = [
     panorama: "odyssey.webp",
     poster: "ithaca.webp",
     themes: "Homer  /  Memory  /  Homecoming",
-    lens: "The horse belongs to Troy, yet here it towers over the voyage home. Look down at the shoreline and the scale reverses. The man who devised the trick that ended a war is small enough to disappear behind a wave.",
+    lens: "The crest of the helmet breaks through the border. The ship barely fits in the corner. Follow the line of his gaze past the horse of Troy and down to that small square of sail. A whole voyage waits at the edge of the portrait.",
     question: "Which version of Odysseus is Penelope waiting for?",
   },
 ];
@@ -104,7 +104,7 @@ function showLibrary({ group, index, detail, url }) {
   const art = frame.querySelector("img");
   art.src = detail ? movie.poster : movie.panorama;
   art.alt = detail
-    ? "A white horse towers above a lone figure watching ships from a rocky shore."
+    ? "A terracotta portrait of Odysseus framed by a Greek key pattern, with a horse and ship beside him."
     : "Open " + movie.title;
   el("folio").textContent = "Film " + pad(index + 1) + "  /  " + movie.year;
   el("bookTitle").textContent = movie.title;

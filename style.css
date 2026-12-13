@@ -1894,7 +1894,7 @@ body:has(#blogs.detail:not([hidden])) #dust {
 #filmFrame img {
   display: block;
   width: 100%;
-  aspect-ratio: 2.4;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1931,12 +1931,13 @@ body:has(#blogs.detail:not([hidden])) #dust {
   justify-self: start;
 }
 .movies.detail #filmFrame {
-  width: min(100%, 49dvh);
+  width: min(100%, 46dvh);
   justify-self: center;
   cursor: auto;
 }
 .movies.detail #filmFrame img {
-  aspect-ratio: 3/4;
+  aspect-ratio: auto 735 / 1035;
+  object-fit: contain;
 }
 .movies.detail #backShelf {
   top: -4.5dvh;
@@ -1945,29 +1946,23 @@ body:has(#blogs.detail:not([hidden])) #dust {
   margin-top: 1.4em;
 }
 @media (min-width: 861px) and (orientation: landscape) {
-  .movies:not(.detail) .record {
+  #library.movies:not(.detail) {
     display: grid;
-    grid-template-columns: 54% 46%;
-    align-items: center;
-    row-gap: 0.65em;
+    grid-template-columns: 58% 36%;
+    column-gap: 6%;
+    row-gap: 4dvh;
+    width: min(100%, 135dvh);
   }
-  .movies:not(.detail) [aria-live] {
-    display: contents;
-  }
-  .movies:not(.detail) :is(.meta, #bookTitle, #credit) {
-    grid-column: 1;
-  }
-  .movies:not(.detail) #abstract {
-    grid-area: 1/2/3/3;
-    align-self: end;
-    max-width: 43ch;
-  }
-  .movies:not(.detail) #openBook {
-    grid-area: 3/2;
+  .movies .catalog {
+    grid-column: 1/-1;
   }
   .movies:not(.detail) #bookTitle {
-    font-size: min(5vw, 8dvh);
-    margin: 0;
+    font-size: min(4.6vw, 7dvh);
+    margin: 0.28em 0;
+  }
+  .movies:not(.detail) #abstract {
+    margin: 1.6em 0 1em;
+    max-width: 40ch;
   }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 860px) {
@@ -1980,10 +1975,6 @@ body:has(#blogs.detail:not([hidden])) #dust {
   }
   #library.movies:not(.detail) .record .meta {
     padding: 0;
-  }
-  .movies:not(.detail) #filmFrame img {
-    aspect-ratio: 1.6;
-    object-position: 23% center;
   }
   .movies:not(.detail) #abstract {
     margin: 1.2em 0 0.6em;
@@ -2027,9 +2018,6 @@ body:has(#blogs.detail:not([hidden])) #dust {
   }
   .movies #bookTitle {
     font-size: 32px;
-  }
-  .movies:not(.detail) #filmFrame img {
-    aspect-ratio: 1.9;
   }
   .movies:not(.detail) #abstract {
     margin: 0.6em 0;
