@@ -17,9 +17,16 @@ const corpus = [
   ...books.map((b) => ({
     group: "Library",
     title: b.title,
-    label: b.author + " · " + b.year,
+    label: "Sci-Fi · " + b.author + " · " + b.year,
     body: [b.text, ...(reading[b.id] || [])].join(" "),
     path: "#library/" + b.id + "/detail",
+  })),
+  ...movies.map((movie) => ({
+    group: "Library",
+    title: movie.title,
+    label: "Movies · " + movie.director + " · " + movie.year,
+    body: [movie.text, movie.themes, movie.lens, movie.question].join(" "),
+    path: "#library/movies/" + movie.id + "/detail",
   })),
 ];
 const finder = el("finder"),
@@ -167,7 +174,7 @@ function renderMatches() {
     const empty = document.createElement("p");
     empty.textContent =
       filter === "Saved" && !saved.size
-        ? "Use the bookmark icon to keep projects, posts and books here."
+        ? "Use the bookmark icon to keep projects, posts, books and films here."
         : "No matches. Try another title or select All.";
     matches.append(empty);
   }
