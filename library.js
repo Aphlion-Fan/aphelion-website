@@ -41,6 +41,20 @@ const books = [
     text: "An envoy travels to the frozen world of Gethen. A journey across the ice forces him to reconsider what he knows about loyalty, gender and trust.",
   },
 ];
+const movies = [
+  {
+    id: "odyssey",
+    title: "The Odyssey",
+    director: "Christopher Nolan",
+    year: 2026,
+    text: "The war at Troy is over. Between Odysseus and his home on Ithaca lie ten years at sea.",
+    panorama: "odyssey.webp",
+    poster: "ithaca.webp",
+    themes: "Homer  /  Memory  /  Homecoming",
+    lens: "The horse belongs to Troy, yet here it towers over the voyage home. Look down at the shoreline and the scale reverses. The man who devised the trick that ended a war is small enough to disappear behind a wave.",
+    question: "Which version of Odysseus is Penelope waiting for?",
+  },
+];
 const el = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 const link = (i) => "#library/" + books[(i + books.length) % books.length].id;
@@ -52,27 +66,66 @@ books.forEach((book, i) => {
   a.append(number, book.title);
   el("shelf").append(a);
 });
+// Keep the return link to Sci-Fi intact when a movie is refreshed.
+const lastBookKey = "aphelion-last-book";
 let bookIndex = 0;
-function showBook(id, detail = false) {
-  bookIndex = Math.max(
-    0,
-    books.findIndex((book) => book.id === id),
-  );
+try {
+  const lastBook = sessionStorage.getItem(lastBookKey);
+  bookIndex = Math.max(0, books.findIndex((book) => book.id === lastBook));
+} catch {}
+function showLibrary({ group, index, detail, url }) {
+  const film = group.items === movies;
+  const library = el("library");
+  library.classList.toggle("movies", film);
+  library.classList.toggle("detail", detail);
+  el("fictionLink").href = film ? link(bookIndex) : link(index);
+  el("fictionLink").setAttribute("aria-current", film ? "false" : "page");
+  el("moviesLink").setAttribute("aria-current", film ? "page" : "false");
+  el("shelf").hidden = film;
+  library.querySelector(".exhibit").hidden = film;
+  library.querySelector(".browse").hidden = film;
+  el("filmFrame").hidden = !film;
+  el("backShelf").hidden = !detail;
+  el("backShelf").textContent = film ? "← Movies" : "← Library";
+  el("backShelf").href = url.replace(/\/detail$/, "");
+  el("reading").hidden = !detail;
+  el("openBook").hidden = detail;
+  el("openBook").href = el("backShelf").hash + "/detail";
+  el("openBook").textContent = film ? "Film details ↗" : "Book details ↗";
+  el("lensLabel").textContent = film ? "Poster notes" : "Reading lens";
+  if (!film) return showBook(index, detail);
+
+  const movie = movies[index];
+  document.title = movie.title + " · Movies · Aphelion";
+  library.style.setProperty("--accent", "#ffa17c");
+  const frame = el("filmFrame");
+  if (detail) frame.removeAttribute("href");
+  else frame.href = el("openBook").href;
+  const art = frame.querySelector("img");
+  art.src = detail ? movie.poster : movie.panorama;
+  art.alt = detail
+    ? "A white horse towers above a lone figure watching ships from a rocky shore."
+    : "Open " + movie.title;
+  el("folio").textContent = "Film " + pad(index + 1) + "  /  " + movie.year;
+  el("bookTitle").textContent = movie.title;
+  el("credit").textContent = "Directed by " + movie.director;
+  el("abstract").textContent = movie.text;
+  el("themes").textContent = movie.themes;
+  el("lens").textContent = movie.lens;
+  el("question").textContent = movie.question;
+}
+function showBook(index, detail) {
+  bookIndex = index;
   const book = books[bookIndex];
+  try {
+    sessionStorage.setItem(lastBookKey, book.id);
+  } catch {}
   document.title = book.title + " · Library · Aphelion";
   el("library").style.setProperty("--accent", book.color);
   el("bookTitle").textContent = book.title;
   el("credit").textContent = book.author;
   el("folio").textContent = "First edition  /  " + book.year;
   el("abstract").textContent = book.text;
-  if (inDetail() !== detail) document.querySelector("main").scrollTop = 0;
-  document.querySelector(".record").scrollTop = 0;
-  el("library").classList.toggle("detail", detail);
-  el("reading").hidden = !detail;
-  el("backShelf").hidden = !detail;
-  el("openBook").hidden = detail;
-  el("backShelf").href = link(bookIndex);
-  el("openBook").href = link(bookIndex) + "/detail";
   el("jacket").href = detail ? link(bookIndex) : el("openBook").href;
   el("jacket").setAttribute(
     "aria-label",

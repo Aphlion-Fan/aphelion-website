@@ -514,7 +514,7 @@ body[data-page="library"] main {
   color: var(--accent);
 }
 #shelf {
-  margin-top: 2em;
+  margin-top: 1em;
 }
 #shelf a {
   display: flex;
@@ -656,10 +656,6 @@ body[data-page="library"] main {
   }
   .catalog small {
     display: none;
-  }
-  #shelfLabel {
-    text-align: right;
-    font-size: 9px;
   }
   #shelf {
     display: flex;
@@ -1851,5 +1847,192 @@ body:has(#blogs.detail:not([hidden])) #dust {
   #projects.detail .projectInfo {
     width: 48%;
     padding: 0;
+  }
+}
+
+/* Library collections */
+#shelfLabel {
+  display: flex;
+  gap: 1.6em;
+  font: clamp(12px, 1vw, 18px) Telemetry, monospace;
+}
+#shelfLabel a {
+  padding: 0.7em 0;
+  color: #bdb6ae;
+  border-bottom: 1px solid transparent;
+}
+#shelfLabel a:is(:hover, [aria-current="page"]) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#library.movies:not(.detail) {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5dvh;
+  width: min(100%, 112dvh);
+  margin: auto;
+}
+.movies:not(.detail) .catalog {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 1.5em;
+}
+#library.movies h1 {
+  margin: 0;
+  font-size: clamp(25px, 2vw, 44px);
+}
+.movies #shelfLabel {
+  margin-left: auto;
+}
+#filmFrame {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 12px 54px #0008;
+}
+#filmFrame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.4;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #filmFrame[href] img {
+    transition: transform 1s ease;
+  }
+  #filmFrame[href]:hover img {
+    transform: scale(1.025);
+  }
+}
+.movies #bookTitle {
+  font: normal clamp(42px, 5vw, 112px)/1 Georgia, serif;
+  letter-spacing: -0.045em;
+  width: 100%;
+  color: #f3e3cd;
+  margin: 0.1em 0 0.2em;
+}
+.movies:not(.detail) .record {
+  width: 100%;
+}
+.movies:not(.detail) .tools {
+  display: none;
+}
+.movies:not(.detail) .meta {
+  min-height: 0;
+}
+.movies #abstract {
+  margin: 0;
+  color: #d2c8bd;
+}
+.movies #openBook {
+  margin: 0;
+  border-bottom: 1px solid;
+  justify-self: start;
+}
+.movies.detail #filmFrame {
+  width: min(100%, 49dvh);
+  justify-self: center;
+  cursor: auto;
+}
+.movies.detail #filmFrame img {
+  aspect-ratio: 3/4;
+}
+.movies.detail #backShelf {
+  top: -4.5dvh;
+}
+.movies.detail #abstract {
+  margin-top: 1.4em;
+}
+@media (min-width: 861px) and (orientation: landscape) {
+  .movies:not(.detail) .record {
+    display: grid;
+    grid-template-columns: 54% 46%;
+    align-items: center;
+    row-gap: 0.65em;
+  }
+  .movies:not(.detail) [aria-live] {
+    display: contents;
+  }
+  .movies:not(.detail) :is(.meta, #bookTitle, #credit) {
+    grid-column: 1;
+  }
+  .movies:not(.detail) #abstract {
+    grid-area: 1/2/3/3;
+    align-self: end;
+    max-width: 43ch;
+  }
+  .movies:not(.detail) #openBook {
+    grid-area: 3/2;
+  }
+  .movies:not(.detail) #bookTitle {
+    font-size: min(5vw, 8dvh);
+    margin: 0;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  #shelfLabel {
+    justify-self: end;
+  }
+  #library.movies {
+    max-width: 625px;
+    margin: auto;
+  }
+  #library.movies:not(.detail) .record .meta {
+    padding: 0;
+  }
+  .movies:not(.detail) #filmFrame img {
+    aspect-ratio: 1.6;
+    object-position: 23% center;
+  }
+  .movies:not(.detail) #abstract {
+    margin: 1.2em 0 0.6em;
+  }
+  .movies.detail #backShelf {
+    position: static;
+    align-self: flex-start;
+  }
+  .movies.detail #filmFrame {
+    width: min(100%, 34dvh);
+  }
+  #library.movies.detail {
+    display: flex;
+    flex-direction: column;
+  }
+  .movies.detail .record {
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #library.movies:not(.detail),
+  #library.movies.detail {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: 48% 48%;
+    column-gap: 4%;
+  }
+  .movies .catalog {
+    grid-column: 1/-1;
+  }
+  .movies.detail #backShelf {
+    position: absolute;
+    top: 0;
+  }
+  .movies.detail #filmFrame {
+    width: min(100%, 40dvh);
+    margin-top: 10dvh;
+    align-self: start;
+  }
+  .movies #bookTitle {
+    font-size: 32px;
+  }
+  .movies:not(.detail) #filmFrame img {
+    aspect-ratio: 1.9;
+  }
+  .movies:not(.detail) #abstract {
+    margin: 0.6em 0;
+    font-size: 13px;
   }
 }

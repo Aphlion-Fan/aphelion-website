@@ -5,16 +5,19 @@ const routes = {
   blogs: { items: posts, start: 0 },
   library: { items: books, start: 0 },
 };
+const cinema = { items: movies, start: 0, path: "#library/movies" };
 let locationState;
 function resolveRoute(hash) {
-  const [name, slug, view] = migrateBlogPath(hash).slice(1).split("/");
-  const group = Object.hasOwn(routes, name) ? routes[name] : null;
+  const [name, first, second, third] = migrateBlogPath(hash).slice(1).split("/");
+  const film = name === "library" && first === "movies";
+  const [slug, view] = film ? [second, third] : [first, second];
+  const group = film ? cinema : Object.hasOwn(routes, name) ? routes[name] : null;
   const page = group ? name : name === "about" ? "about" : "home";
   let index = group?.items.findIndex((row) => row.id === slug) ?? -1;
   if (group && index < 0) index = group.start;
   const item = group?.items[index]?.id;
   const detail = !!group && slug === item && view === "detail";
-  const url = "#" + page + (item ? "/" + item : "") + (detail ? "/detail" : "");
+  const url = (group?.path ?? "#" + page) + (item ? "/" + item : "") + (detail ? "/detail" : "");
   return { page, group, index, item, detail, url };
 }
 function alignSelection() {
@@ -95,7 +98,7 @@ function renderRoute() {
   document.querySelector("aside").hidden = !landing;
   setActive(page);
   scrollToPanel(page);
-  if (page === "library") showBook(item, detail);
+  if (page === "library") showLibrary(next);
   if (page === "projects" || page === "blogs") showJournal(page, item, detail);
   refreshTools();
   alignSelection();
@@ -152,10 +155,10 @@ document.addEventListener("click", (e) => {
 });
 function step(delta) {
   const { group, page, index, detail } = locationState;
-  if (!group) return;
+  if (!group || group.items.length < 2) return;
   const row =
     group.items[(index + delta + group.items.length) % group.items.length];
-  navigate("#" + page + "/" + row.id + (detail ? "/detail" : ""));
+  navigate((group.path ?? "#" + page) + "/" + row.id + (detail ? "/detail" : ""));
 }
 function availablePane(target) {
   const inner =

@@ -250,6 +250,58 @@ def landing(page):
     ready(page,"blogs/drawing-a-tide/detail")
 
 
+def movies(page):
+    overview = "library/movies/odyssey"
+    detail = overview + "/detail"
+    page.goto(URL + "#library/solaris")
+    page.click("#moviesLink")
+    ready(page, overview)
+    expect(page.locator("#shelf")).to_be_hidden()
+    expect(page.locator("#bookTitle")).to_have_text("The Odyssey")
+    page.keyboard.press("ArrowRight")
+    ready(page, overview)
+    page.click("#filmFrame")
+    ready(page, detail)
+    expect(page.locator(".catalog")).to_be_hidden()
+    page.click("#library .tools button:first-child")
+    page.click("#library .tools button:last-child")
+    assert page.evaluate("navigator.clipboard.readText()") == URL + "#" + detail
+    page.reload()
+    ready(page, detail)
+    page.keyboard.press("Escape")
+    ready(page, overview)
+    page.click("#fictionLink")
+    ready(page, "library/solaris")
+    page.click("#find")
+    page.click('#filters button:text-is("Saved")')
+    page.click('#matches a:has-text("The Odyssey")')
+    ready(page, detail)
+    page.click("#backShelf")
+    page.go_back()
+    ready(page, detail)
+    page.click("#find")
+    page.fill("#query", "movies nolan")
+    expect(page.locator("#matches a")).to_have_count(1)
+    expect(page.locator("#matches a")).to_contain_text("The Odyssey")
+    page.keyboard.press("Enter")
+    ready(page, detail)
+
+    mobile = page.context.browser.new_page(
+        viewport={"width":390,"height":844}, has_touch=True, is_mobile=True,
+        reduced_motion="reduce"
+    )
+    mobile.goto(URL + "#library")
+    mobile.tap("#moviesLink")
+    ready(mobile, overview)
+    mobile.tap("#filmFrame")
+    ready(mobile, detail)
+    mobile.locator("#question").scroll_into_view_if_needed()
+    expect(mobile.locator("#question")).to_be_in_viewport()
+    mobile.tap("#backShelf")
+    ready(mobile, overview)
+    mobile.close()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
     context = browser.new_context(
@@ -260,7 +312,7 @@ with sync_playwright() as pw:
     page = context.new_page()
     page.set_default_timeout(6000)
     page.on("pageerror", lambda error: errors.append(str(error)))
-    for test in [collections, search_and_save, reading, momentum, touch, links, landing]:
+    for test in [collections, search_and_save, reading, momentum, touch, links, landing, movies]:
         test(page)
         print(test.__name__, "passed", flush=True)
     browser.close()
