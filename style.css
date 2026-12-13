@@ -1886,6 +1886,8 @@ body:has(#blogs.detail:not([hidden])) #dust {
   margin-left: auto;
 }
 #filmFrame {
+  touch-action: pan-y;
+  user-select: none;
   display: block;
   width: 100%;
   overflow: hidden;
@@ -1924,6 +1926,9 @@ body:has(#blogs.detail:not([hidden])) #dust {
 .movies #abstract {
   margin: 0;
   color: #d2c8bd;
+}
+.movies .browse {
+  margin-top: 1.6em;
 }
 .movies #openBook {
   margin: 0;
@@ -1973,8 +1978,16 @@ body:has(#blogs.detail:not([hidden])) #dust {
     max-width: 625px;
     margin: auto;
   }
-  #library.movies:not(.detail) .record .meta {
+  #library.movies:not(.detail) .record .browse {
+    display: flex;
+    position: absolute;
+    margin: 0;
+    top: -0.7em;
+    border: 0;
     padding: 0;
+  }
+  .movies:not(.detail) .meta {
+    min-height: 24px;
   }
   .movies:not(.detail) #abstract {
     margin: 1.2em 0 0.6em;

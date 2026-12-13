@@ -153,12 +153,14 @@ document.addEventListener("click", (e) => {
   if (el("finder").open) el("finder").close();
   navigate(a.hash);
 });
-function step(delta) {
+function stepUrl(delta) {
   const { group, page, index, detail } = locationState;
-  if (!group || group.items.length < 2) return;
   const row =
     group.items[(index + delta + group.items.length) % group.items.length];
-  navigate((group.path ?? "#" + page) + "/" + row.id + (detail ? "/detail" : ""));
+  return (group.path ?? "#" + page) + "/" + row.id + (detail ? "/detail" : "");
+}
+function step(delta) {
+  if (locationState.group?.items.length > 1) navigate(stepUrl(delta));
 }
 function availablePane(target) {
   const inner =
@@ -312,8 +314,8 @@ addEventListener(
     if (
       e.touches.length !== 1 ||
       el("finder").open ||
-      !["projects", "blogs"].includes(locationState.page) ||
-      e.target.closest("a,button,#works,#entries,header,footer")
+      (!["projects", "blogs"].includes(locationState.page) && locationState.group !== cinema) ||
+      e.target.closest("a:not(#filmFrame),button,#works,#entries,header,footer")
     )
       return;
     swipe = e.touches[0];
@@ -333,3 +335,19 @@ addEventListener("touchend", (e) => {
   )
     step(-Math.sign(dx));
 });
+
+// A tap immediately after a swipe may not synthesize a click on the new image.
+el("filmFrame").addEventListener(
+  "touchend",
+  (e) => {
+    if (!swipe || e.touches.length || !e.cancelable || !e.currentTarget.hash)
+      return;
+    const end = e.changedTouches[0];
+    if (Math.hypot(end.clientX - swipe.clientX, end.clientY - swipe.clientY) < 9) {
+      e.preventDefault();
+      swipe = null;
+      navigate(e.currentTarget.hash);
+    }
+  },
+  { passive: false },
+);
