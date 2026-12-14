@@ -84,6 +84,20 @@ const movies = [
     lens: "The word “HEAR” sits level with Oppenheimer’s eye. Read down the left side and his face comes into view one letter at a time. The question mark hangs on its own, long after the music has stopped.",
     question: "When the applause turns into the sound of stamping feet, whose fear do we hear?",
   },
+  {
+    id: "constantine",
+    title: "Constantine",
+    director: "Francis Lawrence",
+    year: 2005,
+    text: "When a Los Angeles detective asks John Constantine to investigate her twin sister’s death, the exorcist takes her into a city of angels and demons hidden in plain sight.",
+    panorama: "constantine.webp",
+    poster: "constantine-poster.webp",
+    posterAlt: "Constantine bows his head as a column of golden light reveals screaming faces in the smoke.",
+    color: "#d9bd82",
+    themes: "Faith  /  Sacrifice  /  Redemption",
+    lens: "Follow the thin line of smoke up from the bottom of the poster. It curls past a row of open mouths before it reaches Constantine’s lips. His is the only face in the light that stays silent.",
+    question: "If Constantine knew he could never earn his way into heaven, who would he still risk his life to save?",
+  },
 ];
 const el = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
